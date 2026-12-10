@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowX HTML Compiler & Website Deployer</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                            950: '#2e1065',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen bg-slate-50 text-slate-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <div id="app" class="min-h-screen flex flex-col">
+
+        <!-- ========================================================= -->
+        <!-- 1. AUTHENTICATION (LOGIN & SIGN UP SCREEN)                -->
+        <!-- ========================================================= -->
+        <div id="login-screen" class="w-full min-h-screen flex items-center justify-center p-4 bg-slate-900 text-slate-100">
+            <div class="w-full max-w-md bg-white text-slate-900 rounded-3xl p-8 shadow-2xl border border-slate-100 relative overflow-hidden">
+
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-gradient-to-tr from-brand-700 to-brand-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand-500/30 text-2xl font-black">
+                        💻
+                    </div>
+                    <h1 class="text-2xl font-black text-slate-900">GrowX HTML Compiler</h1>
+                    <p class="text-xs font-bold text-brand-600 uppercase tracking-widest mt-1">Deploy & Monetize Custom Websites</p>
+                </div>
+
+                <!-- Tab Switching: Sign In / Sign Up -->
+                <div class="flex bg-slate-100 p-1 rounded-2xl mb-6 text-xs font-extrabold">
+                    <button type="button" id="tab-btn-signin" onclick="compilerAuthTab('signin')" class="flex-1 py-3 rounded-xl bg-brand-600 text-white shadow-sm transition">
+                        Sign In
+                    </button>
+                    <button type="button" id="tab-btn-signup" onclick="compilerAuthTab('signup')" class="flex-1 py-3 rounded-xl text-slate-500 hover:text-slate-900 transition">
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- Google Quick Sign-In Button -->
+                <div class="mb-5">
+                    <button id="google-login-btn" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-900 font-extrabold py-3.5 px-4 rounded-2xl border border-slate-200 shadow-xs transition flex items-center justify-center gap-3 text-xs">
+                        <i class="fa-brands fa-google text-brand-600 text-base"></i>
+                        Sign In with Google
+                    </button>
+                </div>
+
+                <div class="relative flex py-2 items-center mb-5">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-[11px] font-extrabold text-slate-400 uppercase">Or Email</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <!-- FORM 1: SIGN IN -->
+                <form id="auth-form-signin" onsubmit="handleCompilerSignIn(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Email Address</label>
+                        <input type="email" id="signin-email" placeholder="yourname@gmail.com" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Password</label>
+                        <input type="password" id="signin-password" placeholder="••••••••" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" id="signin-submit-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-xs">
+                        <i class="fa-solid fa-right-to-bracket mr-1"></i> Sign In to Compiler
+                    </button>
+                </form>
+
+                <!-- FORM 2: SIGN UP -->
+                <form id="auth-form-signup" onsubmit="handleCompilerSignUp(event)" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Full Name</label>
+                        <input type="text" id="signup-name" placeholder="Your Name" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Email Address</label>
+                        <input type="email" id="signup-email" placeholder="yourname@gmail.com" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Set Password</label>
+                        <input type="password" id="signup-password" placeholder="At least 6 characters" minlength="6" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" id="signup-submit-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-xs">
+                        <i class="fa-solid fa-user-plus mr-1"></i> Create Account
+                    </button>
+                </form>
+
+                <p id="login-error" class="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 p-3 rounded-xl text-center mt-4 hidden"></p>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 2. MAIN COMPILER DASHBOARD INTERFACE                      -->
+        <!-- ========================================================= -->
+        <div id="dashboard-screen" class="hidden min-h-screen flex flex-col">
+
+            <!-- Header Navigation -->
+            <header class="bg-white border-b border-purple-100 px-4 md:px-8 py-3 flex items-center justify-between sticky top-0 z-40 shadow-xs">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-brand-700 to-brand-500 text-white rounded-2xl flex items-center justify-center font-black text-lg shadow-md shadow-brand-500/20">
+                        💻
+                    </div>
+                    <div>
+                        <h2 class="font-black text-slate-900 leading-none text-base">GrowX HTML Deployer</h2>
+                        <span class="text-[10px] font-bold text-brand-600 uppercase">Compiler Portal</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <div class="hidden md:flex items-center gap-2 bg-slate-100 p-1 rounded-2xl text-xs font-extrabold">
+                    <button onclick="compilerTab('ide', this)" class="nav-tab active-tab px-4 py-2 rounded-xl bg-brand-600 text-white shadow-xs transition">
+                        <i class="fa-solid fa-code mr-1"></i> HTML Editor
+                    </button>
+                    <button onclick="compilerTab('monetization', this)" class="nav-tab px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">
+                        <i class="fa-solid fa-sack-dollar text-emerald-600 mr-1"></i> Earn Money / Monetization
+                    </button>
+                    <button onclick="compilerTab('my-sites', this)" class="nav-tab px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">
+                        <i class="fa-solid fa-globe mr-1"></i> My Websites (<span id="my-sites-count">0</span>)
+                    </button>
+                    <button onclick="compilerTab('profile', this)" class="nav-tab px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">
+                        <i class="fa-solid fa-user mr-1"></i> Profile & Support
+                    </button>
+                </div>
+
+                <!-- User Profile & Logout -->
+                <div class="flex items-center gap-3">
+                    <span id="header-user-email" class="hidden sm:inline text-xs font-extrabold text-slate-700">user@gmail.com</span>
+                    <button id="logout-btn" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold px-3.5 py-2 rounded-xl text-xs transition border border-rose-200">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- Mobile Navigation Bar -->
+            <div class="md:hidden flex flex-wrap bg-white border-b border-purple-100 p-2 text-xs font-extrabold justify-center gap-1.5">
+                <button onclick="compilerTab('ide', this)" class="nav-tab active-tab px-3 py-1.5 rounded-xl bg-brand-600 text-white shadow-xs transition">
+                    <i class="fa-solid fa-code"></i> IDE
+                </button>
+                <button onclick="compilerTab('monetization', this)" class="nav-tab px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
+                    <i class="fa-solid fa-sack-dollar text-emerald-600"></i> Earn Money
+                </button>
+                <button onclick="compilerTab('my-sites', this)" class="nav-tab px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
+                    <i class="fa-solid fa-globe"></i> Sites (<span id="my-sites-count-mob">0</span>)
+                </button>
+                <button onclick="compilerTab('profile', this)" class="nav-tab px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition">
+                    <i class="fa-solid fa-user"></i> Profile
+                </button>
+            </div>
+
+            <!-- Main Work Area -->
+            <main class="flex-1 p-4 md:p-6 flex flex-col">
+
+                <!-- TAB 1: HTML IDE & PREVIEW CANVAS -->
+                <div id="compiler-tab-ide" class="compiler-tab flex-1 flex flex-col space-y-4">
+
+                    <!-- Site Details Input Bar -->
+                    <div class="bg-white border border-purple-100 p-3.5 rounded-2xl shadow-xs grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Website Title</label>
+                            <input type="text" id="site-title-input" value="My Custom Website" placeholder="e.g. My Portfolio Landing Page" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Custom Slug / Link Code</label>
+                            <input type="text" id="site-slug-input" placeholder="e.g. myportfolio2025" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <span class="text-[9px] text-slate-400 font-semibold block mt-0.5">Host URL: https://growx-influncers.web.app/&lt;slug&gt;</span>
+                        </div>
+                        <div class="flex items-end gap-2">
+                            <button onclick="compilerRunPreview()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 shadow-xs">
+                                <i class="fa-solid fa-play text-emerald-400"></i> Run / Preview
+                            </button>
+                            <button onclick="compilerPublishSite()" id="publish-site-btn" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 shadow-md">
+                                <i class="fa-solid fa-rocket"></i> Publish Site
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Split Work Area: Editor & Live Preview -->
+                    <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-[600px]">
+
+                        <!-- Code Editor Area -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col shadow-md min-h-[500px]">
+                            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800 text-xs">
+                                <span class="font-mono font-bold text-brand-400 flex items-center gap-2 text-sm">
+                                    <i class="fa-brands fa-html5 text-rose-500 text-base"></i> index.html Code Editor
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-md">
+                                        <i class="fa-solid fa-file-arrow-up"></i> Upload HTML/CSS/JS Files
+                                        <input type="file" id="compiler-file-upload" accept=".html,.htm,.css,.js,.txt" multiple class="hidden" onchange="compilerHandleFileUpload(event)">
+                                    </label>
+                                    <button onclick="compilerResetCode()" class="text-[10px] font-bold text-slate-400 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                                        Reset
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea id="html-code-editor" class="flex-1 w-full min-h-[480px] bg-transparent text-slate-100 code-font text-xs md:text-sm p-2 focus:outline-none resize-none custom-scrollbar leading-relaxed" spellcheck="false"></textarea>
+                        </div>
+
+                        <!-- Live Interactive Preview Canvas with Device View Switcher -->
+                        <div class="bg-white border border-purple-100 rounded-3xl p-5 flex flex-col shadow-xs min-h-[500px]">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-slate-100 gap-2 text-xs">
+                                <span class="font-extrabold text-slate-900 flex items-center gap-2 text-sm">
+                                    <i class="fa-solid fa-desktop text-emerald-600"></i> Live Website Preview
+                                </span>
+
+                                <!-- Device Frame View Switcher -->
+                                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                                    <button onclick="compilerDeviceView('desktop', this)" class="device-btn bg-brand-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition">
+                                        <i class="fa-solid fa-desktop mr-1"></i> Desktop
+                                    </button>
+                                    <button onclick="compilerDeviceView('tablet', this)" class="device-btn bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition hover:text-slate-900">
+                                        <i class="fa-solid fa-tablet-screen-button mr-1"></i> Tablet
+                                    </button>
+                                    <button onclick="compilerDeviceView('mobile', this)" class="device-btn bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition hover:text-slate-900">
+                                        <i class="fa-solid fa-mobile-screen mr-1"></i> Phone
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Device Preview Container -->
+                            <div class="flex-1 w-full flex items-center justify-center bg-slate-100/60 p-2 rounded-2xl overflow-hidden min-h-[460px]">
+                                <div id="preview-frame-container" class="w-full h-full min-h-[450px] transition-all duration-300 rounded-2xl border border-slate-200 bg-white overflow-hidden relative">
+                                    <iframe id="preview-iframe" class="w-full h-full min-h-[450px] bg-white border-0"></iframe>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TAB 2: 💰 EARN MONEY / MONETIZATION -->
+                <div id="compiler-tab-monetization" class="compiler-tab hidden space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h1 class="text-2xl font-black text-slate-900">💰 Earn Money - Website Monetization</h1>
+                            <p class="text-xs font-semibold text-slate-500 mt-0.5">Monetize your custom websites and earn money on every 1,000 views!</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-slate-500 uppercase">Compiler CPM:</span>
+                            <span id="compiler-cpm-badge" class="text-xs font-mono font-black bg-emerald-100 text-emerald-800 px-3.5 py-1.5 rounded-xl border border-emerald-200">₹80 / 1,000 Views</span>
+                        </div>
+                    </div>
+
+                    <!-- Available Wallet Balance Card -->
+                    <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <div class="flex flex-col md:flex-row justify-between md:items-center gap-4">
+                            <div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">WEBSITE MONETIZATION BALANCE</span>
+                                <h2 id="compiler-balance" class="text-3xl md:text-4xl font-black mt-1 text-emerald-600">₹0.00</h2>
+                            </div>
+                            <button onclick="compilerScrollWithdrawal()" class="brand-btn px-6 py-3 rounded-xl text-xs font-extrabold shadow-md flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-wallet"></i> Request Payout Withdrawal
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-100 text-xs">
+                            <div>
+                                <span class="text-slate-500 font-semibold block">Total Website Earnings:</span>
+                                <strong id="compiler-total-earnings" class="font-black text-sm text-slate-900">₹0.00</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 font-semibold block">Pending Payouts:</span>
+                                <strong id="compiler-pending-payouts" class="font-black text-sm text-amber-600">0</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 font-semibold block">Approved Monetized Sites:</span>
+                                <strong id="compiler-approved-sites-count" class="font-black text-sm text-emerald-600">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Views & Earnings Statistics Cards Grid -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs">
+                            <span class="text-[11px] font-extrabold uppercase text-slate-500">Today Views</span>
+                            <h3 id="c-stat-today-views" class="text-2xl font-black text-brand-700 mt-2">0</h3>
+                            <span id="c-stat-today-earning" class="text-xs font-bold text-emerald-600 mt-1 block">₹0.00</span>
+                        </div>
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs">
+                            <span class="text-[11px] font-extrabold uppercase text-slate-500">Yesterday Views</span>
+                            <h3 id="c-stat-yesterday-views" class="text-2xl font-black text-blue-600 mt-2">0</h3>
+                            <span id="c-stat-yesterday-earning" class="text-xs font-bold text-emerald-600 mt-1 block">₹0.00</span>
+                        </div>
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs">
+                            <span class="text-[11px] font-extrabold uppercase text-slate-500">Month Views</span>
+                            <h3 id="c-stat-month-views" class="text-2xl font-black text-indigo-600 mt-2">0</h3>
+                            <span id="c-stat-month-earning" class="text-xs font-bold text-emerald-600 mt-1 block">₹0.00</span>
+                        </div>
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs">
+                            <span class="text-[11px] font-extrabold uppercase text-slate-500">Total Views</span>
+                            <h3 id="c-stat-total-views" class="text-2xl font-black text-emerald-600 mt-2">0</h3>
+                            <span id="c-stat-total-earning" class="text-xs font-bold text-emerald-600 mt-1 block">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Website Monetization Status Directory (Compact Mobile Friendly Cards) -->
+                    <div class="bg-white border border-purple-100 p-5 md:p-6 rounded-3xl shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-slate-900 text-sm md:text-base flex items-center gap-2">
+                                <i class="fa-solid fa-award text-amber-500"></i> Website Monetization Status & Approval
+                            </h3>
+                            <span class="text-xs bg-purple-50 text-brand-700 font-extrabold px-3 py-1 rounded-full border border-purple-100">
+                                Realtime Sync
+                            </span>
+                        </div>
+                        <div id="compiler-monetization-cards-container" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Compiler Payout Request Form & History Table -->
+                    <div id="compiler-payout-section" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                        <!-- Payout Request Form -->
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-emerald-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-hand-holding-dollar"></i> Request Payout Withdrawal
+                            </h3>
+                            <div>
+                                <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">Requested Amount (₹)</label>
+                                <input type="number" id="compiler-withdrawal-amount" placeholder="e.g. 500" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <span id="compiler-min-withdrawal-text" class="text-[10px] text-slate-400 font-semibold mt-1 block">Minimum withdrawal limit: ₹500</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">UPI Holder Name</label>
+                                    <input type="text" id="compiler-withdrawal-upiname" placeholder="Your Name" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">UPI ID</label>
+                                    <input type="text" id="compiler-withdrawal-upiid" placeholder="paytm@paytm" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+                            <button onclick="compilerRequestWithdrawal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-xl text-xs transition shadow-md w-full">
+                                Submit Withdrawal Request
+                            </button>
+                            <div class="p-3 bg-purple-50 rounded-2xl border border-purple-100 text-center">
+                                <span class="text-[11px] font-extrabold text-brand-900">⏱️ Payment processing time: Within 72 Hours</span>
+                            </div>
+                        </div>
+
+                        <!-- Withdrawal Payout History Table -->
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <h3 class="font-extrabold text-slate-900 text-base">Withdrawal Payout History</h3>
+                            <div class="overflow-x-auto custom-scrollbar">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-100 text-xs uppercase font-extrabold text-slate-400">
+                                            <th class="p-2">Date & Amount</th>
+                                            <th class="p-2">UPI ID</th>
+                                            <th class="p-2 text-right">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="compiler-withdrawals-table-body" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TAB 3: MY DEPLOYED WEBSITES -->
+                <div id="compiler-tab-my-sites" class="compiler-tab hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900">My Deployed Websites</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">Manage custom HTML websites published on this domain with live click tracking</p>
+                    </div>
+
+                    <div id="my-published-sites-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+
+                <!-- TAB 4: PROFILE & SUPPORT -->
+                <div id="compiler-tab-profile" class="compiler-tab hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900">Profile & Support</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">Update payout details and contact WhatsApp support</p>
+                    </div>
+
+                    <!-- Profile Photo Avatar Card -->
+                    <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs flex items-center gap-4 max-w-xl">
+                        <div id="profile-avatar-container" class="w-16 h-16 rounded-full bg-brand-600 text-white flex items-center justify-center font-black text-xl shadow-md overflow-hidden flex-shrink-0">
+                            <span id="profile-avatar-initial">C</span>
+                            <img id="profile-avatar-img" class="w-full h-full object-cover hidden" alt="Avatar">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow-md cursor-pointer inline-block">
+                                <i class="fa-solid fa-camera mr-1"></i> Choose Profile Photo
+                                <input type="file" id="profile-file-input" accept="image/*" class="hidden" onchange="compilerPhotoSelected(event)">
+                            </label>
+                            <button id="profile-photo-remove-btn" onclick="compilerRemovePhoto()" class="text-xs font-bold text-rose-600 hover:underline block hidden">
+                                Remove Photo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Profile Form -->
+                    <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4 max-w-xl">
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">Full Name</label>
+                            <input type="text" id="profile-name-input" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">Phone Number</label>
+                            <input type="text" id="profile-phone-input" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">UPI Holder Name</label>
+                            <input type="text" id="profile-upiname-input" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">UPI ID</label>
+                            <input type="text" id="profile-upiid-input" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <button onclick="compilerSaveProfile()" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl text-xs font-extrabold shadow-md">
+                            Save Profile
+                        </button>
+                    </div>
+
+                    <!-- WhatsApp Support -->
+                    <div class="max-w-xl">
+                        <button onclick="compilerOpenWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-xs">
+                            <i class="fa-brands fa-whatsapp text-base"></i> Chat on WhatsApp Support
+                        </button>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Edit Site Modal -->
+    <div id="edit-site-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 space-y-4 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-black text-slate-900 text-base">Edit Custom Website HTML Code</h3>
+                <button onclick="compilerCloseEditModal()" class="text-slate-400 hover:text-slate-900 text-lg">✕</button>
+            </div>
+            <input type="hidden" id="edit-site-id">
+            <div>
+                <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Website Title</label>
+                <input type="text" id="edit-site-title" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+            </div>
+            <div class="flex-1 flex flex-col min-h-[350px]">
+                <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">HTML Code</label>
+                <textarea id="edit-site-code" class="flex-1 w-full bg-slate-900 text-slate-200 code-font text-xs p-4 rounded-2xl focus:outline-none resize-none custom-scrollbar leading-relaxed" spellcheck="false"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button onclick="compilerCloseEditModal()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">Cancel</button>
+                <button onclick="compilerSaveEditSiteModal()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-brand-600 text-white shadow-md">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT ENGINE WITH EXPLICIT WINDOW BINDINGS           -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import {
+            getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider,
+            signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyClnyqnHOdEFt1q-bfHJ5ns1y6TQn2bnQo",
+            authDomain: "growx-influncers.firebaseapp.com",
+            projectId: "growx-influncers",
+            storageBucket: "growx-influncers.firebasestorage.app",
+            messagingSenderId: "52296296811",
+            appId: "1:52296296811:web:default"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const DEFAULT_HTML_TEMPLATE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Custom Website</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #0f172a;
+            color: #ffffff;
+            text-align: center;
+        }
+        h1 {
+            color: #38bdf8;
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <h1>Hello World! 👋</h1>
+        <p>My custom HTML website deployed on GrowX Influencers!</p>
+    </div>
+</body>
+</html>`;
+
+        let currentUser = null;
+        let currentUserDoc = null;
+        let myCustomSites = [];
+        let compilerWithdrawals = [];
+        let globalSettings = { minWithdrawal: 1000, whatsapp: "918477092254", compilerCpm: 80 };
+        let currentPhotoDataUrl = "";
+
+        // Toast Notification Helper
+        window.showToast = function(msg, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colorClass = type === "error" ? "bg-rose-600 text-white" : "bg-slate-900 text-white border border-brand-500/30";
+            toast.className = `p-4 rounded-2xl shadow-xl text-xs font-bold transition-all transform translate-y-2 pointer-events-auto flex items-center justify-between ${colorClass}`;
+            toast.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="ml-3 text-xs opacity-80">✕</button>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 4000);
+        };
+
+        function getTodayIndiaDay() {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(new Date());
+            const get = (type) => parts.find(p => p.type === type)?.value || '';
+            return `${get('year')}-${get('month')}-${get('day')}`;
+        }
+
+        function getYesterdayIndiaDay() {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(d);
+            const get = (type) => parts.find(p => p.type === type)?.value || '';
+            return `${get('year')}-${get('month')}-${get('day')}`;
+        }
+
+        window.compilerTab = function(tabId, btn) {
+            document.querySelectorAll('.compiler-tab').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`compiler-tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(b => {
+                b.classList.remove('bg-brand-600', 'text-white', 'shadow-xs');
+                b.classList.add('text-slate-600', 'hover:text-slate-900');
+            });
+            if (btn) {
+                btn.classList.add('bg-brand-600', 'text-white', 'shadow-xs');
+                btn.classList.remove('text-slate-600');
+            }
+        };
+
+        window.compilerAuthTab = function(type) {
+            if (type === 'signin') {
+                document.getElementById('auth-form-signin').classList.remove('hidden');
+                document.getElementById('auth-form-signup').classList.add('hidden');
+                document.getElementById('tab-btn-signin').className = "flex-1 py-3 rounded-xl bg-brand-600 text-white shadow-sm transition";
+                document.getElementById('tab-btn-signup').className = "flex-1 py-3 rounded-xl text-slate-500 hover:text-slate-900 transition";
+            } else {
+                document.getElementById('auth-form-signin').classList.add('hidden');
+                document.getElementById('auth-form-signup').classList.remove('hidden');
+                document.getElementById('tab-btn-signup').className = "flex-1 py-3 rounded-xl bg-brand-600 text-white shadow-sm transition";
+                document.getElementById('tab-btn-signin').className = "flex-1 py-3 rounded-xl text-slate-500 hover:text-slate-900 transition";
+            }
+        };
+
+        window.compilerResetCode = function() {
+            document.getElementById('html-code-editor').value = DEFAULT_HTML_TEMPLATE;
+            window.compilerRunPreview();
+            window.showToast("Reset code to default HTML template.");
+        };
+
+        window.compilerRunPreview = function() {
+            const code = document.getElementById('html-code-editor').value;
+            const iframe = document.getElementById('preview-iframe');
+            if (!iframe) return;
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            iframeDoc.open();
+            iframeDoc.write(code);
+            iframeDoc.close();
+        };
+
+        window.compilerOpenFullScreenPreview = function() {
+            const code = document.getElementById('html-code-editor').value;
+            const title = document.getElementById('site-title-input').value || "My Custom Website";
+            const titleEl = document.getElementById('full-preview-title');
+            if (titleEl) titleEl.innerText = title;
+
+            const iframe = document.getElementById('full-preview-iframe');
+            if (iframe) {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                iframeDoc.open();
+                iframeDoc.write(code);
+                iframeDoc.close();
+            }
+
+            window.compilerRunPreview();
+            document.getElementById('full-preview-modal').classList.remove('hidden');
+        };
+
+        window.compilerCloseFullScreenPreview = function() {
+            document.getElementById('full-preview-modal').classList.add('hidden');
+        };
+
+        window.compilerFullDevice = function(mode, btn) {
+            const container = document.getElementById('full-frame-container');
+            if (!container) return;
+
+            document.querySelectorAll('.full-device-btn').forEach(b => {
+                b.classList.remove('bg-brand-600', 'text-white');
+                b.classList.add('bg-slate-800', 'text-slate-400');
+            });
+            if (btn) {
+                btn.classList.add('bg-brand-600', 'text-white');
+                btn.classList.remove('bg-slate-800', 'text-slate-400');
+            }
+
+            if (mode === 'mobile') {
+                container.style.maxWidth = '375px';
+                container.style.height = '667px';
+                container.className = 'mx-auto transition-all duration-300 rounded-[36px] border-[10px] border-slate-900 shadow-2xl bg-white overflow-hidden relative';
+            } else if (mode === 'tablet') {
+                container.style.maxWidth = '768px';
+                container.style.height = '600px';
+                container.className = 'mx-auto transition-all duration-300 rounded-[24px] border-[8px] border-slate-800 shadow-xl bg-white overflow-hidden relative';
+            } else {
+                container.style.maxWidth = '100%';
+                container.style.height = '100%';
+                container.className = 'w-full h-full bg-white transition-all duration-300 overflow-hidden relative';
+            }
+        };
+
+        window.compilerDeviceView = function(mode, btn) {
+            const container = document.getElementById('preview-frame-container');
+            if (!container) return;
+
+            document.querySelectorAll('.device-btn').forEach(b => {
+                b.classList.remove('bg-brand-600', 'text-white');
+                b.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            if (btn) {
+                btn.classList.add('bg-brand-600', 'text-white');
+                btn.classList.remove('bg-slate-100', 'text-slate-600');
+            }
+
+            if (mode === 'mobile') {
+                container.style.maxWidth = '375px';
+                container.style.height = '667px';
+                container.className = 'mx-auto w-full transition-all duration-300 rounded-[36px] border-[10px] border-slate-900 shadow-2xl bg-slate-900 overflow-hidden relative min-h-[550px]';
+            } else if (mode === 'tablet') {
+                container.style.maxWidth = '768px';
+                container.style.height = '600px';
+                container.className = 'mx-auto w-full transition-all duration-300 rounded-[24px] border-[8px] border-slate-800 shadow-xl bg-slate-800 overflow-hidden relative min-h-[500px]';
+            } else {
+                container.style.maxWidth = '100%';
+                container.style.height = '100%';
+                container.className = 'w-full h-full transition-all duration-300 rounded-2xl border border-slate-200 bg-white overflow-hidden relative min-h-[450px]';
+            }
+        };
+
+        async function createCompilerUserRecord(user, fallbackName = "", plainPass = "") {
+            try {
+                const userRef = doc(db, "users", user.uid);
+                const payload = {
+                    id: user.uid,
+                    email: user.email || "",
+                    name: fallbackName || user.displayName || user.email?.split('@')[0] || "Compiler Developer",
+                    role: "user",
+                    type: "compiler_user",
+                    created: new Date().toISOString()
+                };
+                if (plainPass) payload.pass = plainPass;
+                await setDoc(userRef, payload, { merge: true });
+            } catch (e) {
+                console.error("Error creating user record:", e);
+            }
+        }
+
+        // Catch Redirect Auth Error
+        getRedirectResult(auth).catch(e => console.error("Redirect auth error:", e));
+
+        // Auth Listeners
+        document.getElementById('google-login-btn').onclick = async () => {
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            const btn = document.getElementById('google-login-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin mr-1"></i> Signing in...`;
+
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const res = await signInWithPopup(auth, provider);
+                if (res.user) {
+                    await createCompilerUserRecord(res.user);
+                }
+            } catch (e) {
+                if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-user') {
+                    const provider = new GoogleAuthProvider();
+                    await signInWithRedirect(auth, provider);
+                } else {
+                    errEl.innerText = "Error: " + e.message;
+                    errEl.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-brands fa-google text-brand-600 text-base"></i> Sign In with Google`;
+            }
+        };
+
+        window.handleCompilerSignIn = async function(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            const email = document.getElementById('signin-email').value.trim();
+            const password = document.getElementById('signin-password').value.trim();
+
+            const btn = document.getElementById('signin-submit-btn');
+            btn.disabled = true;
+            btn.innerText = "Verifying Credentials...";
+
+            try {
+                const res = await signInWithEmailAndPassword(auth, email, password);
+                if (res.user) {
+                    await createCompilerUserRecord(res.user, "", password);
+                }
+            } catch (err) {
+                errEl.innerText = "Login failed: " + err.message;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-right-to-bracket mr-1"></i> Sign In to Compiler`;
+            }
+        };
+
+        window.handleCompilerSignUp = async function(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+
+            if (!email || !password) {
+                errEl.innerText = "Please fill in email and password.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (password.length < 6) {
+                errEl.innerText = "Password must be at least 6 characters long.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const btn = document.getElementById('signup-submit-btn');
+            btn.disabled = true;
+            btn.innerText = "Creating Account...";
+
+            try {
+                const res = await createUserWithEmailAndPassword(auth, email, password);
+                const user = res.user;
+                await createCompilerUserRecord(user, name, password);
+                window.showToast("Account created successfully!");
+            } catch (err) {
+                console.error("Sign up error:", err);
+                let friendlyMsg = err.message;
+                if (err.code === 'auth/email-already-in-use') {
+                    friendlyMsg = "This email is already registered! Please click 'Sign In' above.";
+                } else if (err.code === 'auth/weak-password') {
+                    friendlyMsg = "Password is too weak. Please use at least 6 characters.";
+                }
+                errEl.innerText = friendlyMsg;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-user-plus mr-1"></i> Create Account`;
+            }
+        };
+
+                await setDoc(doc(db, "users", user.uid), {
+                    id: user.uid,
+                    email: email,
+                    name: name || email.split('@')[0] || "Compiler Creator",
+                    role: "user",
+                    type: "compiler_user",
+                    created: new Date().toISOString()
+                }, { merge: true });
+
+                await createCompilerUserRecord(user, name);
+                window.showToast("Account created successfully!");
+            } catch (err) {
+                console.error("Compiler Sign up error:", err);
+                let friendlyMsg = err.message;
+                if (err.code === 'auth/email-already-in-use') {
+                    friendlyMsg = "This email is already registered! Please click 'Sign In' above.";
+                } else if (err.code === 'auth/weak-password') {
+                    friendlyMsg = "Password is too weak. Please use at least 6 characters.";
+                } else if (err.code === 'auth/invalid-email') {
+                    friendlyMsg = "Invalid email format. Please check your email address.";
+                }
+                errEl.innerText = friendlyMsg;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-user-plus mr-1"></i> Create Account`;
+            }
+        };
+
+        document.getElementById('logout-btn').onclick = async () => {
+            await signOut(auth);
+            window.showToast("Signed out safely.");
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                await createCompilerUserRecord(user);
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard-screen').classList.remove('hidden');
+                document.getElementById('header-user-email').innerText = user.email || user.uid;
+
+                // Load initial code & preview
+                document.getElementById('html-code-editor').value = DEFAULT_HTML_TEMPLATE;
+                window.compilerRunPreview();
+
+                initCompilerRealtime(user.uid);
+            } else {
+                currentUser = null;
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('dashboard-screen').classList.add('hidden');
+            }
+        });
+
+        // Realtime Observers
+        function initCompilerRealtime(uid) {
+            // 1. Observe User Record
+            onSnapshot(doc(db, "users", uid), (snap) => {
+                if (snap.exists()) {
+                    currentUserDoc = { id: snap.id, ...snap.data() };
+                    document.getElementById('profile-name-input').value = currentUserDoc.name || "";
+                    document.getElementById('profile-phone-input').value = currentUserDoc.phone || "";
+                    document.getElementById('profile-upiname-input').value = currentUserDoc.upiName || "";
+                    document.getElementById('profile-upiid-input').value = currentUserDoc.upiId || "";
+
+                    document.getElementById('compiler-withdrawal-upiname').value = currentUserDoc.upiName || currentUserDoc.name || "";
+                    document.getElementById('compiler-withdrawal-upiid').value = currentUserDoc.upiId || "";
+
+                    currentPhotoDataUrl = currentUserDoc.photoUrl || "";
+                    updateAvatarUI(currentPhotoDataUrl, currentUserDoc.name || "C");
+
+                    renderMonetization();
+                }
+            });
+
+            // 2. Observe User Custom Sites
+            onSnapshot(query(collection(db, "custom_sites"), where("owner", "==", uid)), (snapshot) => {
+                myCustomSites = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                document.getElementById('my-sites-count').innerText = myCustomSites.length;
+                document.getElementById('my-sites-count-mob').innerText = myCustomSites.length;
+                renderMySites();
+                renderMonetization();
+            });
+
+            // 3. Observe Withdrawals
+            onSnapshot(query(collection(db, "withdrawals"), where("owner", "==", uid)), (snapshot) => {
+                compilerWithdrawals = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderCompilerWithdrawals();
+                renderMonetization();
+            });
+
+            // 4. Observe Settings
+            onSnapshot(doc(db, "settings", "global"), (snap) => {
+                if (snap.exists()) {
+                    globalSettings = snap.data();
+                    const cpmInr = Number(globalSettings.compilerCpm) || 80;
+                    const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+                    const isUsd = (globalSettings.currencyMode === "USD");
+
+                    const cpmBadgeStr = isUsd ? `$${(cpmInr / usdRate).toFixed(2)} USD / 1,000 Views` : `₹${cpmInr} / 1,000 Views`;
+                    const badgeEl = document.getElementById('compiler-cpm-badge');
+                    if (badgeEl) badgeEl.innerText = cpmBadgeStr;
+
+                    const minW = globalSettings.minWithdrawal || 500;
+                    const minEl = document.getElementById('compiler-min-withdrawal-text');
+                    if (minEl) minEl.innerText = `Minimum withdrawal limit: ₹${minW.toLocaleString()}`;
+
+                    renderMonetization();
+                }
+            });
+        }
+
+        // =========================================================
+        // MONETIZATION & RENDERING ENGINE
+        // =========================================================
+        function formatUsdMoney(val) {
+            if (!val || val === 0) return "$0.00 USDT";
+            if (val >= 1.0) {
+                return `$${val.toFixed(2)} USDT`;
+            } else if (val >= 0.01) {
+                return `$${val.toFixed(3)} USDT`;
+            } else {
+                return `$${val.toFixed(4)} USDT`;
+            }
+        }
+
+        function renderMonetization() {
+            if (!currentUserDoc) return;
+
+            const cpm = Number(globalSettings.compilerCpm) || 80;
+            const today = getTodayIndiaDay();
+            const yesterday = getYesterdayIndiaDay();
+            const currentMonth = today.substring(0, 7);
+
+            let totalViews = 0;
+            let todayViews = 0;
+            let yesterdayViews = 0;
+            let monthViews = 0;
+
+            let totalEarnings = 0;
+            let todayEarnings = 0;
+            let yesterdayEarnings = 0;
+            let monthEarnings = 0;
+            let approvedSitesCount = 0;
+
+            let monetizationCardsHtml = '';
+
+            if (myCustomSites.length === 0) {
+                monetizationCardsHtml = `<div class="p-6 text-center text-slate-400 font-extrabold bg-slate-50 border border-slate-200 rounded-2xl">No custom websites published yet. Create and publish a site in HTML Editor tab to apply for monetization!</div>`;
+            } else {
+                myCustomSites.forEach(site => {
+                    const visits = Number(site.clicks) || 0;
+                    const status = site.monetizationStatus || "Not Monetized";
+                    const isApproved = status === "Approved";
+                    const isPending = status === "Pending";
+                    const isRejected = status === "Rejected";
+
+                    if (isApproved) approvedSitesCount++;
+
+                    let sTodayViews = 0;
+                    let sYesterdayViews = 0;
+                    let sMonthViews = 0;
+
+                    if (site.dailyClicks) {
+                        Object.entries(site.dailyClicks).forEach(([day, count]) => {
+                            const cnt = Number(count) || 0;
+                            if (day === today) sTodayViews += cnt;
+                            if (day === yesterday) sYesterdayViews += cnt;
+                            if (day.startsWith(currentMonth)) sMonthViews += cnt;
+                        });
+                    }
+
+                    totalViews += visits;
+                    todayViews += sTodayViews;
+                    yesterdayViews += sYesterdayViews;
+                    monthViews += sMonthViews;
+
+                    // LOCKED EARNINGS RULE: Only calculate earnings if status is Approved!
+                    let siteEarn = 0;
+                    if (isApproved) {
+                        siteEarn = (visits * cpm) / 1000.0;
+                        totalEarnings += siteEarn;
+                        todayEarnings += (sTodayViews * cpm) / 1000.0;
+                        yesterdayEarnings += (sYesterdayViews * cpm) / 1000.0;
+                        monthEarnings += (sMonthViews * cpm) / 1000.0;
+                    }
+
+                    const statusBadge = isApproved ?
+                        `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold px-3 py-1 rounded-full text-[11px]">Approved 🟢</span>` :
+                        isPending ?
+                        `<span class="bg-amber-100 text-amber-800 border border-amber-300 font-extrabold px-3 py-1 rounded-full text-[11px]">Pending Verification ⏳</span>` :
+                        isRejected ?
+                        `<span class="bg-rose-100 text-rose-800 border border-rose-300 font-extrabold px-3 py-1 rounded-full text-[11px]">Rejected 🔴</span>` :
+                        `<span class="bg-slate-100 text-slate-700 font-extrabold px-3 py-1 rounded-full text-[11px]">Not Monetized</span>`;
+
+                    monetizationCardsHtml += `
+                        <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                            <div class="space-y-1 w-full md:w-auto">
+                                <div class="flex items-center justify-between md:justify-start gap-2">
+                                    <span class="font-black text-slate-900 text-sm md:text-base">${site.title || site.id}</span>
+                                    ${statusBadge}
+                                </div>
+                                <span class="font-mono text-xs text-brand-700 font-bold block truncate max-w-sm">https://growx-influncers.web.app/${site.id}</span>
+                                <span class="text-xs text-slate-600 font-bold block">Total Visits: <strong class="text-slate-900">${visits.toLocaleString()}</strong></span>
+                            </div>
+                            <div class="w-full md:w-auto text-right">
+                                ${isApproved ? `
+                                    <span class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-black px-4 py-2 rounded-xl block text-center shadow-xs">
+                                        Earning Active (₹${siteEarn.toFixed(2)})
+                                    </span>
+                                ` : isPending ? `
+                                    <span class="bg-amber-100 text-amber-800 border border-amber-200 text-xs font-black px-4 py-2 rounded-xl block text-center shadow-xs">
+                                        Pending Verification ⏳
+                                    </span>
+                                ` : `
+                                    <button onclick="applyForSiteMonetization('${site.id}')" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md transition">
+                                        Apply for Monetization 💰
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            const cardsContainer = document.getElementById('compiler-monetization-cards-container');
+            if (cardsContainer) cardsContainer.innerHTML = monetizationCardsHtml;
+
+            // Compute Wallet Balance
+            const reserved = compilerWithdrawals.filter(w => w.status !== "Rejected").reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+            const balance = Math.max(0, totalEarnings - reserved);
+            const pendingPayouts = compilerWithdrawals.filter(w => w.status === "Pending").length;
+
+            const isUsd = (globalSettings.currencyMode === "USD");
+            const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+
+            const balanceDisplay = isUsd ? formatUsdMoney(balance / usdRate) : `₹${balance.toFixed(2)}`;
+            const totalEarnDisplay = isUsd ? formatUsdMoney(totalEarnings / usdRate) : `₹${totalEarnings.toFixed(2)}`;
+            const todayEarnDisplay = isUsd ? formatUsdMoney(todayEarnings / usdRate) : `₹${todayEarnings.toFixed(2)}`;
+            const yestEarnDisplay = isUsd ? formatUsdMoney(yesterdayEarnings / usdRate) : `₹${yesterdayEarnings.toFixed(2)}`;
+            const monthEarnDisplay = isUsd ? formatUsdMoney(monthEarnings / usdRate) : `₹${monthEarnings.toFixed(2)}`;
+
+            document.getElementById('compiler-balance').innerText = balanceDisplay;
+            document.getElementById('compiler-total-earnings').innerText = totalEarnDisplay;
+            document.getElementById('compiler-pending-payouts').innerText = pendingPayouts;
+            document.getElementById('compiler-approved-sites-count').innerText = approvedSitesCount;
+
+            document.getElementById('c-stat-today-views').innerText = todayViews.toLocaleString();
+            document.getElementById('c-stat-today-earning').innerText = todayEarnDisplay;
+
+            document.getElementById('c-stat-yesterday-views').innerText = yesterdayViews.toLocaleString();
+            document.getElementById('c-stat-yesterday-earning').innerText = yestEarnDisplay;
+
+            document.getElementById('c-stat-month-views').innerText = monthViews.toLocaleString();
+            document.getElementById('c-stat-month-earning').innerText = monthEarnDisplay;
+
+            document.getElementById('c-stat-total-views').innerText = totalViews.toLocaleString();
+            document.getElementById('c-stat-total-earning').innerText = totalEarnDisplay;
+        }
+
+        function renderMySites() {
+            let html = '';
+            if (myCustomSites.length === 0) {
+                html = `<div class="col-span-full bg-white border border-purple-100 p-8 rounded-3xl text-center text-slate-400 font-extrabold">No custom websites published yet. Use the HTML Editor tab to publish your first site!</div>`;
+            } else {
+                myCustomSites.forEach(site => {
+                    const fullUrl = `https://growx-influncers.web.app/${site.id}`;
+                    const clicks = Number(site.clicks) || 0;
+
+                    html += `
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-black text-slate-900 text-sm truncate">${site.title || site.id}</span>
+                                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black px-2.5 py-0.5 rounded-full">${clicks.toLocaleString()} Visits</span>
+                            </div>
+                            <div class="p-2.5 bg-slate-50 rounded-2xl border border-slate-200">
+                                <span class="font-mono font-bold text-xs text-brand-700 block truncate">${fullUrl}</span>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <button onclick="compilerCopyText('${fullUrl}')" class="flex-1 bg-purple-50 text-brand-700 border border-purple-200 font-extrabold py-2 rounded-xl text-xs hover:bg-purple-100 transition">
+                                    Copy Link
+                                </button>
+                                <a href="${fullUrl}" target="_blank" class="flex-1 bg-slate-900 text-white font-extrabold py-2 rounded-xl text-xs text-center hover:bg-slate-800 transition">
+                                    Open Site
+                                </a>
+                                <button onclick="compilerOpenEditModal('${site.id}')" class="p-2 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 transition text-xs">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button onclick="compilerDeleteCustomSite('${site.id}')" class="p-2 bg-rose-50 text-rose-600 rounded-xl hover:bg-rose-100 transition text-xs">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('my-published-sites-container').innerHTML = html;
+        }
+
+        function renderCompilerWithdrawals() {
+            let html = '';
+            if (compilerWithdrawals.length === 0) {
+                html = `<tr><td colspan="3" class="p-6 text-center text-slate-400 font-semibold">No withdrawal requests submitted yet.</td></tr>`;
+            } else {
+                compilerWithdrawals.forEach(w => {
+                    const isPaid = w.status === 'Completed' || w.status === 'Paid';
+                    const isRejected = w.status === 'Rejected';
+
+                    html += `
+                        <tr class="border-b border-slate-100">
+                            <td class="p-2.5">
+                                <span class="font-bold text-slate-800">${w.date || 'N/A'}</span><br>
+                                <strong class="text-emerald-600">₹${w.amount}</strong>
+                            </td>
+                            <td class="p-2.5 opacity-80">${w.upiId}<br><span class="text-[10px] text-slate-400">${w.upiName}</span></td>
+                            <td class="p-2.5 text-right">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${isPaid ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : isRejected ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">
+                                    ${w.status}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            document.getElementById('compiler-withdrawals-table-body').innerHTML = html;
+        }
+
+        // =========================================================
+        // EXPLICIT WINDOW ACTION BINDINGS
+        // =========================================================
+        window.compilerCopyText = function(text) {
+            navigator.clipboard.writeText(text);
+            window.showToast("Copied website URL to clipboard!");
+        };
+
+        window.scrollToCompilerWithdrawal = function() {
+            const sec = document.getElementById('compiler-payout-section');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.applyForSiteMonetization = async function(siteId) {
+            if (!currentUser) return;
+            await updateDoc(doc(db, "custom_sites", siteId), {
+                monetizationStatus: "Pending",
+                monetizationRequestedAt: new Date().toISOString()
+            });
+            window.showToast("Monetization request submitted! Admin will review and approve.");
+        };
+
+        window.compilerRequestWithdrawal = window.requestCompilerWithdrawal = async function() {
+            if (!currentUser || !currentUserDoc) return;
+
+            const amountVal = parseFloat(document.getElementById('compiler-withdrawal-amount').value);
+            const upiName = document.getElementById('compiler-withdrawal-upiname').value.trim() || currentUserDoc.name || "Compiler Creator";
+            const upiId = document.getElementById('compiler-withdrawal-upiid').value.trim() || currentUserDoc.upiId || "UPI Not Set";
+
+            const minW = globalSettings.minWithdrawal || 500;
+            if (isNaN(amountVal) || amountVal < minW) {
+                return window.showToast(`Minimum withdrawal limit is ₹${minW.toLocaleString()}`, "error");
+            }
+
+            const cpm = Number(globalSettings.compilerCpm) || 80;
+            let totalEarnings = 0;
+            myCustomSites.forEach(s => {
+                totalEarnings += (Number(s.clicks || 0) * cpm) / 1000.0;
+            });
+
+            const reserved = compilerWithdrawals.filter(w => w.status !== "Rejected").reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+            const currentBalance = Math.max(0, totalEarnings - reserved);
+
+            if (amountVal > currentBalance) {
+                return window.showToast(`Insufficient balance! Available: ₹${currentBalance.toFixed(2)}`, "error");
+            }
+
+            try {
+                const wid = doc(collection(db, "withdrawals")).id;
+                const sdfDate = new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+                await setDoc(doc(db, "withdrawals", wid), {
+                    id: wid,
+                    owner: currentUser.uid,
+                    amount: amountVal,
+                    upiName: upiName,
+                    upiId: upiId,
+                    status: "Pending",
+                    type: "compiler_payout",
+                    date: sdfDate
+                });
+
+                document.getElementById('compiler-withdrawal-amount').value = "";
+                window.showToast("Withdrawal payout request submitted successfully!");
+            } catch (err) {
+                console.error("Withdrawal error:", err);
+                window.showToast("Error submitting withdrawal: " + err.message, "error");
+            }
+        };
+
+        window.compilerHandleFileUpload = function(e) {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+
+            let htmlContent = "";
+            let cssContent = "";
+            let jsContent = "";
+
+            let pending = files.length;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const text = event.target.result;
+                    const nameLower = file.name.toLowerCase();
+
+                    if (nameLower.endsWith('.html') || nameLower.endsWith('.htm')) {
+                        htmlContent = text;
+                    } else if (nameLower.endsWith('.css')) {
+                        cssContent += `\n/* ${file.name} */\n<style>\n${text}\n</style>`;
+                    } else if (nameLower.endsWith('.js')) {
+                        jsContent += `\n/* ${file.name} */\n<script>\n${text}\n<\/script>`;
+                    } else {
+                        htmlContent = text;
+                    }
+
+                    pending--;
+                    if (pending === 0) {
+                        let finalMerged = htmlContent || DEFAULT_HTML_TEMPLATE;
+                        if (cssContent) {
+                            if (finalMerged.includes('</head>')) {
+                                finalMerged = finalMerged.replace('</head>', `${cssContent}\n</head>`);
+                            } else {
+                                finalMerged += cssContent;
+                            }
+                        }
+                        if (jsContent) {
+                            if (finalMerged.includes('</body>')) {
+                                finalMerged = finalMerged.replace('</body>', `${jsContent}\n</body>`);
+                            } else {
+                                finalMerged += jsContent;
+                            }
+                        }
+
+                        document.getElementById('html-code-editor').value = finalMerged;
+                        window.compilerRunPreview();
+                        window.showToast(`Uploaded & bundled ${files.length} file(s) into editor!`);
+                    }
+                };
+                reader.readAsText(file);
+            });
+        };
+
+        window.compilerPublishSite = window.publishCustomWebsite = async function() {
+            if (!currentUser) return;
+
+            const title = document.getElementById('site-title-input').value.trim() || "My Custom Site";
+            let slug = document.getElementById('site-slug-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+
+            if (!slug) {
+                slug = "site_" + Math.random().toString(36).substring(2, 8);
+            }
+
+            const htmlCode = document.getElementById('html-code-editor').value;
+            if (!htmlCode) return window.showToast("HTML code cannot be empty!", "error");
+
+            const btn = document.getElementById('publish-site-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Deploying...`;
+
+            try {
+                const linkSnap = await getDoc(doc(db, "links", slug));
+                if (linkSnap.exists()) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-rocket"></i> Publish Site`;
+                    return window.showToast(`URL slug "${slug}" is reserved by a short link. Choose another slug.`, "error");
+                }
+
+                const siteRef = doc(db, "custom_sites", slug);
+                const siteSnap = await getDoc(siteRef);
+                if (siteSnap.exists() && siteSnap.data().owner !== currentUser.uid) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-rocket"></i> Publish Site`;
+                    return window.showToast(`Slug "${slug}" is already taken by another creator.`, "error");
+                }
+
+                await setDoc(siteRef, {
+                    id: slug,
+                    owner: currentUser.uid,
+                    title: title,
+                    html: htmlCode,
+                    clicks: siteSnap.exists() ? (siteSnap.data().clicks || 0) : 0,
+                    monetizationStatus: siteSnap.exists() ? (siteSnap.data().monetizationStatus || "Not Monetized") : "Not Monetized",
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+
+                window.showToast(`Website published successfully! URL: https://growx-influncers.web.app/${slug}`);
+                window.compilerTab('my-sites');
+            } catch (err) {
+                console.error("Publish error:", err);
+                window.showToast("Publish error: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-rocket"></i> Publish Site`;
+            }
+        };
+
+        window.compilerDeleteCustomSite = async function(siteId) {
+            if (!confirm(`Delete custom website "${siteId}"?`)) return;
+            await deleteDoc(doc(db, "custom_sites", siteId));
+            window.showToast(`Deleted website ${siteId}`);
+        };
+
+        window.compilerOpenEditModal = async function(siteId) {
+            const site = myCustomSites.find(s => s.id === siteId);
+            if (!site) return;
+            document.getElementById('edit-site-id').value = site.id;
+            document.getElementById('edit-site-title').value = site.title || site.id;
+            document.getElementById('edit-site-code').value = site.html || "";
+            document.getElementById('edit-site-modal').classList.remove('hidden');
+        };
+
+        window.compilerCloseEditModal = function() {
+            document.getElementById('edit-site-modal').classList.add('hidden');
+        };
+
+        window.compilerSaveEditSiteModal = async function() {
+            const siteId = document.getElementById('edit-site-id').value;
+            const newTitle = document.getElementById('edit-site-title').value.trim();
+            const newHtml = document.getElementById('edit-site-code').value;
+
+            if (!siteId || !newHtml) return;
+
+            await updateDoc(doc(db, "custom_sites", siteId), {
+                title: newTitle,
+                html: newHtml,
+                updatedAt: new Date().toISOString()
+            });
+
+            window.showToast("Updated HTML website code successfully!");
+            window.compilerCloseEditModal();
+        };
+
+        window.compilerPhotoSelected = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                return window.showToast("Image size must be less than 2MB", "error");
+            }
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                currentPhotoDataUrl = event.target.result;
+                updateAvatarUI(currentPhotoDataUrl, document.getElementById('profile-name-input')?.value || "C");
+                window.showToast("Photo selected! Click Save Profile below.");
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.compilerRemovePhoto = function() {
+            currentPhotoDataUrl = "";
+            updateAvatarUI("", document.getElementById('profile-name-input')?.value || "C");
+            window.showToast("Photo removed! Click Save Profile below.");
+        };
+
+        function updateAvatarUI(photoUrl, nameStr) {
+            const imgEl = document.getElementById('profile-avatar-img');
+            const initialEl = document.getElementById('profile-avatar-initial');
+            const removeBtn = document.getElementById('profile-photo-remove-btn');
+
+            if (photoUrl) {
+                if (imgEl) { imgEl.src = photoUrl; imgEl.classList.remove('hidden'); }
+                if (initialEl) initialEl.classList.add('hidden');
+                if (removeBtn) removeBtn.classList.remove('hidden');
+            } else {
+                if (imgEl) { imgEl.src = ""; imgEl.classList.add('hidden'); }
+                if (initialEl) { initialEl.innerText = (nameStr || "C").substring(0, 1).toUpperCase(); initialEl.classList.remove('hidden'); }
+                if (removeBtn) removeBtn.classList.add('hidden');
+            }
+        }
+
+        window.compilerSaveProfile = async function() {
+            if (!currentUser) return;
+            const name = document.getElementById('profile-name-input').value.trim();
+            const phone = document.getElementById('profile-phone-input').value.trim();
+            const upiName = document.getElementById('profile-upiname-input').value.trim();
+            const upiId = document.getElementById('profile-upiid-input').value.trim();
+
+            await updateDoc(doc(db, "users", currentUser.uid), {
+                name: name,
+                phone: phone,
+                upiName: upiName,
+                upiId: upiId,
+                photoUrl: currentPhotoDataUrl
+            });
+
+            window.showToast("Profile & Photo updated successfully!");
+        };
+
+        window.compilerOpenWhatsApp = function() {
+            const num = globalSettings.whatsapp || "918477092254";
+            window.open(`https://wa.me/${num}?text=Hello%20GrowX%20Support,%20I%20need%20help.`, '_blank');
+        };
+
+        // Live Code Editor Listener
+        const ed = document.getElementById('html-code-editor');
+        if (ed) {
+            ed.addEventListener('input', () => {
+                window.compilerRunPreview();
+            });
+        }
+    </script>
+</body>
+</html>

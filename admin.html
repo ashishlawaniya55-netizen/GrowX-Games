@@ -1,0 +1,3212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowX Influencers - Professional Web Admin Panel</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                            950: '#2e1065',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+    <!-- Toast Notification Overlay -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <div id="app" class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+        <!-- ========================================================= -->
+        <!-- 1. AUTHENTICATION (NEW MODERN DARK GLASSMORPHISM ADMIN)   -->
+        <!-- ========================================================= -->
+        <div id="login-screen" class="w-full min-h-screen flex items-center justify-center p-4 bg-slate-950 text-white relative overflow-hidden">
+            <!-- Glow Background Highlights -->
+            <div class="absolute -top-32 -left-32 w-96 h-96 bg-brand-600/30 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="w-full max-w-md bg-slate-900/90 backdrop-blur-md text-white rounded-3xl p-8 shadow-2xl border border-slate-800 relative z-10">
+
+                <!-- Header Branding -->
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-gradient-to-tr from-brand-600 to-indigo-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand-500/30 text-2xl font-black">
+                        ⚡
+                    </div>
+                    <h1 class="text-2xl font-black text-white">GrowX Admin Portal</h1>
+                    <p class="text-xs font-bold text-brand-400 uppercase tracking-widest mt-1">Master Control Center</p>
+                    <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-emerald-400 text-xs font-semibold">
+                        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                        <span>Firebase Auth Connected 🟢</span>
+                    </div>
+                </div>
+
+                <!-- Tab Switching: Sign In / Create Admin Account -->
+                <div class="flex bg-slate-950 p-1 rounded-2xl mb-6 text-xs font-extrabold border border-slate-800">
+                    <button type="button" id="tab-btn-signin" onclick="switchAuthTab('signin')" class="flex-1 py-3 rounded-xl bg-brand-600 text-white shadow-sm transition">
+                        <i class="fa-solid fa-right-to-bracket mr-1"></i> Admin Sign In
+                    </button>
+                    <button type="button" id="tab-btn-signup" onclick="switchAuthTab('signup')" class="flex-1 py-3 rounded-xl text-slate-400 hover:text-white transition">
+                        <i class="fa-solid fa-user-plus mr-1"></i> Create Account
+                    </button>
+                </div>
+
+                <!-- Google Quick Sign-In Button -->
+                <div class="mb-5">
+                    <button id="google-login-btn" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-extrabold py-3.5 px-4 rounded-2xl border border-slate-700 shadow-sm transition flex items-center justify-center gap-3 text-xs">
+                        <i class="fa-brands fa-google text-brand-400 text-base"></i>
+                        Sign In with Admin Google Account
+                    </button>
+                </div>
+
+                <div class="relative flex py-2 items-center mb-5">
+                    <div class="flex-grow border-t border-slate-800"></div>
+                    <span class="flex-shrink mx-3 text-[11px] font-extrabold text-slate-500 uppercase">Or Email Credentials</span>
+                    <div class="flex-grow border-t border-slate-800"></div>
+                </div>
+
+                <!-- FORM 1: ADMIN SIGN IN -->
+                <form id="auth-form-signin" onsubmit="handleEmailSignIn(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-400 uppercase mb-1">Admin Email</label>
+                        <input type="email" id="signin-email" placeholder="admin@example.com" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-400 uppercase mb-1">Password</label>
+                        <input type="password" id="signin-password" placeholder="••••••••" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" id="signin-submit-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-brand-500/25 transition flex items-center justify-center gap-2 text-xs">
+                        <i class="fa-solid fa-lock mr-1"></i> Sign In to Admin Dashboard
+                    </button>
+                </form>
+
+                <!-- FORM 2: CREATE ADMIN ACCOUNT -->
+                <form id="auth-form-signup" onsubmit="handleEmailSignUp(event)" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-amber-400 uppercase mb-1">Master Security Secret Code</label>
+                        <input type="password" id="signup-secret-code" placeholder="Enter Security Secret Code" required class="w-full px-4 py-3 rounded-xl bg-amber-950/40 border border-amber-500/40 text-xs font-extrabold text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-400 uppercase mb-1">Admin Full Name</label>
+                        <input type="text" id="signup-name" placeholder="Admin Name" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-400 uppercase mb-1">Admin Email</label>
+                        <input type="email" id="signup-email" placeholder="admin@example.com" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-400 uppercase mb-1">Set Admin Password</label>
+                        <input type="password" id="signup-password" placeholder="At least 6 characters" minlength="6" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" id="signup-submit-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-brand-500/25 transition flex items-center justify-center gap-2 text-xs">
+                        <i class="fa-solid fa-user-plus mr-1"></i> Register Admin Account
+                    </button>
+                </form>
+
+                <!-- Error Message Box -->
+                <p id="login-error" class="text-xs font-bold text-rose-400 bg-rose-950/60 border border-rose-800 p-3 rounded-xl text-center mt-4 hidden"></p>
+
+                <div class="mt-6 pt-4 border-t border-slate-800 text-center">
+                    <p class="text-[10px] font-semibold text-slate-500">Firebase Firestore Active Project <span class="font-mono text-brand-400">growx-influncers</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 2. MAIN ADMIN DASHBOARD INTERFACE                         -->
+        <!-- ========================================================= -->
+        <div id="dashboard-screen" class="hidden w-full min-h-screen flex flex-col md:flex-row bg-slate-50">
+
+            <!-- Mobile Header Bar -->
+            <header class="md:hidden bg-white border-b border-purple-100 px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-xs">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-brand-600 text-white rounded-xl flex items-center justify-center font-black text-xs">
+                        ⚡
+                    </div>
+                    <div>
+                        <span class="font-black text-slate-900 text-sm">GrowX</span>
+                        <span class="text-[10px] font-extrabold bg-purple-100 text-brand-700 px-2 py-0.5 rounded-full ml-1 uppercase">Admin</span>
+                    </div>
+                </div>
+                <button onclick="toggleMobileMenu()" class="p-2 text-slate-600 hover:text-brand-600 rounded-xl transition">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+            </header>
+
+            <!-- Sidebar Navigation -->
+            <aside id="sidebar" class="hidden md:flex flex-col w-full md:w-64 bg-white border-r border-purple-100 fixed md:sticky top-0 h-screen z-50 shadow-xs">
+
+                <!-- Logo Banner -->
+                <div class="p-6 border-b border-purple-50 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-brand-600 to-indigo-600 text-white rounded-2xl flex items-center justify-center shadow-md shadow-brand-500/20 font-black text-lg">
+                        ⚡
+                    </div>
+                    <div>
+                        <h2 class="font-black text-slate-900 leading-none text-base">GrowX Admin</h2>
+                        <span class="text-[10px] font-bold text-brand-600 uppercase tracking-wider">Control Center</span>
+                    </div>
+                </div>
+
+                <!-- Admin Profile Box -->
+                <div class="mx-4 mt-4 p-3 rounded-2xl bg-purple-50/80 border border-purple-100 flex items-center gap-3">
+                    <div class="w-9 h-9 bg-brand-600 text-white rounded-xl flex items-center justify-center font-bold text-xs shadow-xs">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <p id="sidebar-admin-email" class="text-xs font-extrabold text-slate-900 truncate">ashishlawaniya55@gmail.com</p>
+                        <span class="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-extrabold uppercase">Verified Admin</span>
+                    </div>
+                </div>
+
+                <!-- Nav Menu Items -->
+                <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto custom-scrollbar">
+                    <button onclick="switchTab('dashboard', this)" class="nav-btn active-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition bg-brand-600 text-white shadow-md shadow-brand-500/20">
+                        <i class="fa-solid fa-chart-pie w-4"></i> Dashboard
+                    </button>
+                    <button onclick="switchTab('users', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-users w-4"></i> User Management
+                    </button>
+                    <button onclick="switchTab('links', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-link w-4"></i> Link Management
+                    </button>
+                    <button onclick="switchTab('cpm', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-coins w-4"></i> CPM Management
+                    </button>
+                    <button onclick="switchTab('withdrawals', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-wallet w-4"></i> Withdrawals
+                        <span id="nav-pending-badge" class="ml-auto bg-amber-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full hidden">0</span>
+                    </button>
+                    <button onclick="switchTab('compiler-boys', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-laptop-code w-4 text-brand-600"></i> Compiler Boys
+                    </button>
+                    <button onclick="switchTab('analytics', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-chart-line w-4"></i> Analytics & Charts
+                    </button>
+                    <button onclick="switchTab('settings', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-gears w-4"></i> Settings & Logs
+                    </button>
+                </nav>
+
+                <!-- Logout -->
+                <div class="p-4 border-t border-purple-50">
+                    <button id="logout-btn" class="w-full flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold py-2.5 rounded-xl text-xs transition border border-rose-200">
+                        <i class="fa-solid fa-right-from-bracket"></i> Secure Sign Out
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content Canvas -->
+            <main class="flex-1 flex flex-col overflow-y-auto p-4 md:p-8 custom-scrollbar">
+
+                <!-- Connection Debug Banner -->
+                <div id="debug-banner" class="mb-6 p-4 rounded-2xl bg-purple-50 border border-purple-200 text-brand-900 text-xs font-semibold flex items-center justify-between shadow-xs">
+                    <div class="flex items-center gap-3">
+                        <span class="relative flex h-3 w-3">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                        </span>
+                        <span id="debug-banner-text">Connecting to Firestore collections...</span>
+                    </div>
+                    <button onclick="refreshAllData()" class="px-3 py-1.5 bg-white hover:bg-purple-100 text-brand-700 rounded-xl border border-purple-200 font-extrabold text-xs transition flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                    </button>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 1: DASHBOARD REAL-TIME STATS                         -->
+                <!-- ========================================================= -->
+                <div id="tab-dashboard" class="tab-content space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl font-black text-slate-900">Platform Overview</h1>
+                            <p class="text-xs font-semibold text-slate-500 mt-0.5">Real-time stats from Firestore database</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-400">Last Synced:</span>
+                            <span id="last-updated-time" class="text-xs font-mono font-bold bg-white px-3 py-1.5 rounded-xl border border-slate-200 text-slate-800">Just now</span>
+                        </div>
+                    </div>
+
+                    <!-- 10 Realtime Statistics Cards Grid -->
+                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+
+                        <!-- 1. Total Registered Users -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Total Users</span>
+                                <div class="w-8 h-8 rounded-xl bg-purple-100 text-brand-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-total-users" class="text-2xl font-black text-slate-900 mt-3">0</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">Registered accounts</p>
+                        </div>
+
+                        <!-- 2. Active Users -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Active Users</span>
+                                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-user-check"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-active-users" class="text-2xl font-black text-emerald-600 mt-3">0</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">Banned: <span id="stat-suspended-users" class="font-extrabold text-rose-500">0</span></p>
+                        </div>
+
+                        <!-- 3. Total Clicks -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Total Clicks</span>
+                                <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-hand-pointer"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-all-clicks" class="text-2xl font-black text-indigo-600 mt-3">0</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">All-time short clicks</p>
+                        </div>
+
+                        <!-- 4. Today Clicks -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Today Clicks</span>
+                                <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-calendar-day"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-today-clicks" class="text-2xl font-black text-brand-600 mt-3">0</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">Recorded today</p>
+                        </div>
+
+                        <!-- 5. Yesterday Clicks -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Yesterday Clicks</span>
+                                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-yesterday-clicks" class="text-2xl font-black text-blue-600 mt-3">0</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">Previous day</p>
+                        </div>
+
+                        <!-- 6. Total Earnings -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Total Earnings</span>
+                                <div class="w-8 h-8 rounded-xl bg-purple-100 text-brand-700 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-total-earnings" class="text-2xl font-black text-brand-700 mt-3">₹0.00</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">Creator earnings</p>
+                        </div>
+
+                        <!-- 7. Today Earnings -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Today Earnings</span>
+                                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-sack-dollar"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-today-earnings" class="text-2xl font-black text-emerald-600 mt-3">₹0.00</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">Today's payout value</p>
+                        </div>
+
+                        <!-- 8. Total Withdrawals -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Withdrawals</span>
+                                <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-money-bill-transfer"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-total-withdrawals" class="text-2xl font-black text-slate-900 mt-3">0</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">Paid: <span id="stat-paid-amount" class="font-extrabold text-emerald-600">₹0</span></p>
+                        </div>
+
+                        <!-- 9. Pending Withdrawals -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Pending Payouts</span>
+                                <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-hourglass-half"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-pending-w" class="text-2xl font-black text-amber-600 mt-3">0</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">Value: <span id="stat-pending-amount" class="font-extrabold text-amber-600">₹0</span></p>
+                        </div>
+
+                        <!-- 10. Total Short Links -->
+                        <div class="bg-white border border-purple-100 p-5 rounded-3xl shadow-xs hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Short Links</span>
+                                <div class="w-8 h-8 rounded-xl bg-purple-100 text-brand-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-link"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-total-links" class="text-2xl font-black text-brand-600 mt-3">0</h3>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1">Active short links</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-extrabold text-slate-900 text-base">Daily Clicks Trend</h3>
+                                <span class="text-xs bg-purple-50 text-brand-700 px-3 py-1 rounded-full font-bold">Last 14 Days</span>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="dashboardClickChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <h3 class="font-extrabold text-slate-900 text-base">Traffic Source Analytics</h3>
+                            <div class="h-56 relative flex items-center justify-center">
+                                <canvas id="dashboardSourceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 2: USER MANAGEMENT                                    -->
+                <!-- ========================================================= -->
+                <div id="tab-users" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h1 class="text-2xl font-black text-slate-900">User Management</h1>
+                            <p class="text-xs font-semibold text-slate-500 mt-0.5">Manage registered influencers, CPM rates, UPI details & account statuses</p>
+                        </div>
+                        <div class="flex items-center gap-2 w-full md:w-auto">
+                            <div class="relative flex-1 md:w-72">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                                <input type="text" id="user-search-input" placeholder="Search by name, email, phone, UID..." oninput="renderUsersTable()" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <select id="user-filter-status" onchange="renderUsersTable()" class="bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="all">All Users</option>
+                                <option value="active">Active Only</option>
+                                <option value="suspended">Suspended Only</option>
+                            </select>
+                            <button onclick="createTestUser()" class="bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs transition shadow-md shadow-brand-500/20 whitespace-nowrap">
+                                <i class="fa-solid fa-user-plus mr-1"></i> Add User
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-purple-100 rounded-3xl overflow-hidden shadow-xs">
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[850px]">
+                                <thead>
+                                    <tr class="bg-purple-50/60 border-b border-purple-100 text-slate-700 text-xs uppercase font-extrabold tracking-wider">
+                                        <th class="p-4">Influencer Details</th>
+                                        <th class="p-4">Contact & UPI</th>
+                                        <th class="p-4">CPM (₹ / 1k)</th>
+                                        <th class="p-4">Clicks & Earnings</th>
+                                        <th class="p-4">Status</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 3: LINK MANAGEMENT                                    -->
+                <!-- ========================================================= -->
+                <div id="tab-links" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h1 class="text-2xl font-black text-slate-900">Link Management</h1>
+                            <p class="text-xs font-semibold text-slate-500 mt-0.5">View, create, activate, deactivate and monitor shortened links</p>
+                        </div>
+                        <div class="relative w-full md:w-80">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                            <input type="text" id="link-search-input" placeholder="Search short code, owner, target URL..." oninput="renderLinksTable()" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+
+                    <!-- Create Link Card -->
+                    <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs max-w-2xl space-y-4">
+                        <h3 class="text-xs font-black text-brand-700 uppercase tracking-wider">
+                            <i class="fa-solid fa-plus-circle mr-1"></i> Create Short Link for User
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Select Owner User</label>
+                                <select id="link-user-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Custom Short Code</label>
+                                <input type="text" id="link-code-input" placeholder="e.g. mylink2025" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Destination Target URL</label>
+                                <input type="url" id="link-url-input" placeholder="https://example.com/target" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+                        <button onclick="createShortLink()" class="bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs transition shadow-md shadow-brand-500/20">
+                            <i class="fa-solid fa-bolt mr-1"></i> Create Link Now
+                        </button>
+                    </div>
+
+                    <div class="bg-white border border-purple-100 rounded-3xl overflow-hidden shadow-xs">
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[750px]">
+                                <thead>
+                                    <tr class="bg-purple-50/60 border-b border-purple-100 text-slate-700 text-xs uppercase font-extrabold tracking-wider">
+                                        <th class="p-4">Short Code & URL</th>
+                                        <th class="p-4">Owner</th>
+                                        <th class="p-4">Target URL</th>
+                                        <th class="p-4">Today Clicks</th>
+                                        <th class="p-4">Total Clicks</th>
+                                        <th class="p-4">Est. Earnings</th>
+                                        <th class="p-4">Status</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="links-table-body" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 4: CPM & DOLLAR ($) RATE MANAGER                     -->
+                <!-- ========================================================= -->
+                <div id="tab-cpm" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900">CPM & Dollar ($) Rate Manager</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">Configure CPM rates directly in Dollars ($) or Rupees (₹)</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-brand-100 text-brand-700 rounded-2xl flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-coins text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 text-base">Global Default CPM Rate ($ / 1,000 Clicks)</h3>
+                                    <p class="text-xs text-slate-500">Set CPM in Dollars ($) or Rupees (₹) - Auto converts dynamically</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Dollar CPM ($ / 1k)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3.5 top-3 text-slate-400 font-bold text-xs">$</span>
+                                        <input type="number" id="global-cpm-usd-input" value="1.16" step="0.01" class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black focus:outline-none focus:ring-2 focus:ring-brand-500" oninput="onUsdCpmInput(this.value)">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Rupee CPM (₹ / 1k)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3.5 top-3 text-slate-400 font-bold text-xs">₹</span>
+                                        <input type="number" id="global-cpm-input" value="100" class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black focus:outline-none focus:ring-2 focus:ring-brand-500" oninput="onInrCpmInput(this.value)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="saveGlobalCpm()" class="w-full bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-extrabold px-6 py-3 rounded-xl text-xs transition shadow-md shadow-brand-500/20">
+                                Save Global CPM Rate ($ / ₹)
+                            </button>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-brand-950 to-indigo-950 text-white p-6 rounded-3xl shadow-md space-y-3">
+                            <h3 class="font-extrabold text-base flex items-center gap-2">
+                                <i class="fa-solid fa-dollar-sign text-emerald-400"></i> Dollar Exchange Rate Info
+                            </h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">All user click earnings and withdrawals are calculated in Dollars ($) using the live Google USD exchange rate ($1 USD = <span id="cpm-live-usd-rate" class="font-black text-amber-300">₹86.50</span>).</p>
+                            <div class="pt-2">
+                                <button onclick="fetchLiveUsdRate()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow-sm flex items-center gap-1.5">
+                                    <i class="fa-solid fa-globe"></i> Sync Live Google USD Rate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-slate-900 text-base">Influencer Custom CPM List</h3>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-purple-50/60 border-b border-purple-100 text-slate-700 text-xs uppercase font-extrabold tracking-wider">
+                                        <th class="p-3">Influencer</th>
+                                        <th class="p-3">Current CPM (₹)</th>
+                                        <th class="p-3">Total Clicks</th>
+                                        <th class="p-3">Total Earnings</th>
+                                        <th class="p-3 text-right">Quick Update</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cpm-table-body" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 5: WITHDRAWAL MANAGEMENT                              -->
+                <!-- ========================================================= -->
+                <div id="tab-withdrawals" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h1 class="text-2xl font-black text-slate-900">Withdrawal Requests</h1>
+                            <p class="text-xs font-semibold text-slate-500 mt-0.5">Review payout requests, approve payments with transaction IDs, or reject</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="filterWithdrawals('all')" class="w-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white transition">All</button>
+                            <button onclick="filterWithdrawals('Pending')" class="w-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-purple-50 transition">Pending</button>
+                            <button onclick="filterWithdrawals('Paid')" class="w-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-purple-50 transition">Paid</button>
+                            <button onclick="filterWithdrawals('Rejected')" class="w-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-purple-50 transition">Rejected</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-purple-100 rounded-3xl overflow-hidden shadow-xs">
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[800px]">
+                                <thead>
+                                    <tr class="bg-purple-50/60 border-b border-purple-100 text-slate-700 text-xs uppercase font-extrabold tracking-wider">
+                                        <th class="p-4">User</th>
+                                        <th class="p-4">Requested Amount</th>
+                                        <th class="p-4">UPI Holder & ID</th>
+                                        <th class="p-4">Date</th>
+                                        <th class="p-4">Status & Txn ID</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="withdrawals-table-body" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 6: ANALYTICS & CHARTS                                 -->
+                <!-- ========================================================= -->
+                <div id="tab-analytics" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900">Analytics & Performance</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">Deep analytics charts, revenue trends, top influencers leaderboard</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <h3 class="font-extrabold text-slate-900 text-base">Daily Clicks Trend</h3>
+                            <div class="h-64">
+                                <canvas id="analyticsDailyClickChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <h3 class="font-extrabold text-slate-900 text-base">Daily Earnings Trend (₹)</h3>
+                            <div class="h-64">
+                                <canvas id="analyticsDailyEarningChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-amber-500"></i> Top Influencers Leaderboard
+                        </h3>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[700px]">
+                                <thead>
+                                    <tr class="bg-purple-50/60 border-b border-purple-100 text-slate-700 text-xs uppercase font-extrabold tracking-wider">
+                                        <th class="p-3">Rank</th>
+                                        <th class="p-3">Influencer</th>
+                                        <th class="p-3 text-center">Total Clicks</th>
+                                        <th class="p-3 text-center">Today Clicks</th>
+                                        <th class="p-3 text-center">CPM Rate</th>
+                                        <th class="p-3 text-right">Total Earnings</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaderboard-table-body" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB: COMPILER BOYS (HTML WEBSITES & DEVELOPERS)          -->
+                <!-- ========================================================= -->
+                <div id="tab-compiler-boys" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl font-black text-slate-900">💻 Compiler Boys - Developers & Custom Websites</h1>
+                            <p class="text-xs font-semibold text-slate-500 mt-0.5">Live real-time monitoring of HTML developers, custom sites, visit stats & monetization</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs bg-purple-100 text-brand-700 font-extrabold px-3.5 py-1.5 rounded-2xl border border-purple-200">
+                                Developers: <span id="cb-developers-count">0</span>
+                            </span>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 font-extrabold px-3.5 py-1.5 rounded-2xl border border-emerald-200">
+                                Published Sites: <span id="cb-sites-count">0</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Compiler CPM Rate Control & Analytics Overview -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-sack-dollar text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 text-base">Compiler Default CPM Rate (₹ / 1,000 Views)</h3>
+                                    <p class="text-xs text-slate-500">Custom HTML websites earn at this CPM rate per 1,000 visits</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="relative flex-1">
+                                    <span class="absolute left-3.5 top-3.5 text-slate-400 font-bold text-xs">₹</span>
+                                    <input type="number" id="compiler-cpm-input" value="80" class="w-full pl-8 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <button onclick="saveCompilerCpmRate()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-xl text-xs transition shadow-md">
+                                    Save CPM Rate
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-brand-950 to-slate-900 text-white p-6 rounded-3xl shadow-md space-y-3">
+                            <h3 class="font-extrabold text-base flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-emerald-400"></i> Compiler Live Performance
+                            </h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
+                                <div class="bg-white/10 p-2.5 rounded-xl">
+                                    <span class="text-slate-300 text-[10px] uppercase font-bold block">Today</span>
+                                    <strong id="cb-today-visits" class="text-sm font-black text-amber-300 block">0 Views</strong>
+                                    <span id="cb-today-earnings" class="text-emerald-400 font-bold text-[11px]">₹0.00</span>
+                                </div>
+                                <div class="bg-white/10 p-2.5 rounded-xl">
+                                    <span class="text-slate-300 text-[10px] uppercase font-bold block">Yesterday</span>
+                                    <strong id="cb-yesterday-visits" class="text-sm font-black text-blue-300 block">0 Views</strong>
+                                    <span id="cb-yesterday-earnings" class="text-emerald-400 font-bold text-[11px]">₹0.00</span>
+                                </div>
+                                <div class="bg-white/10 p-2.5 rounded-xl">
+                                    <span class="text-slate-300 text-[10px] uppercase font-bold block">Month</span>
+                                    <strong id="cb-month-visits" class="text-sm font-black text-indigo-300 block">0 Views</strong>
+                                    <span id="cb-month-earnings" class="text-emerald-400 font-bold text-[11px]">₹0.00</span>
+                                </div>
+                                <div class="bg-white/10 p-2.5 rounded-xl">
+                                    <span class="text-slate-300 text-[10px] uppercase font-bold block">Total</span>
+                                    <strong id="cb-total-visits" class="text-sm font-black text-emerald-300 block">0 Views</strong>
+                                    <span id="cb-total-earnings" class="text-emerald-400 font-bold text-[11px]">₹0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Ad Script Injector Card -->
+                    <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-amber-100 text-amber-800 rounded-2xl flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-rectangle-ad text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 text-base">📢 Platform Ads Script Injector (Adsterra / Custom Ads)</h3>
+                                    <p class="text-xs text-slate-500">Auto-injects Adsterra or custom JS ad tags on ALL Approved Monetized HTML Websites (creators cannot remove it)</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="admin-ad-script-toggle" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-black uppercase text-slate-500 mb-1">Adsterra JS Script Tag / Ad Code</label>
+                            <textarea id="admin-ad-script-input" placeholder="e.g. <script type='text/javascript' src='//at-cdn.com/adsterra.js'></script>" class="w-full h-24 p-3 bg-slate-900 text-amber-300 font-mono text-xs rounded-2xl focus:outline-none resize-none custom-scrollbar leading-relaxed" spellcheck="false"></textarea>
+                        </div>
+                        <button onclick="saveAdminAdScript()" class="bg-brand-600 hover:bg-brand-700 text-white font-extrabold px-6 py-3 rounded-xl text-xs transition shadow-md">
+                            Save & Inject Ad Script
+                        </button>
+                    </div>
+
+                    <!-- Table 0: Website Monetization Approval Requests -->
+                    <div class="bg-white border border-purple-100 rounded-3xl p-6 shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-file-signature text-amber-500"></i> Website Monetization Approval Requests
+                        </h3>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[700px]">
+                                <thead>
+                                    <tr class="border-b border-slate-100 text-xs uppercase font-extrabold text-slate-400">
+                                        <th class="p-3">Creator / Developer</th>
+                                        <th class="p-3">Website Title & Slug URL</th>
+                                        <th class="p-3 text-center">Total Visits</th>
+                                        <th class="p-3 text-center">Status</th>
+                                        <th class="p-3 text-right">Monetization Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="compiler-monetization-requests-body" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Table 1: Registered Developers List -->
+                    <div class="bg-white border border-purple-100 rounded-3xl p-6 shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-users text-brand-600"></i> Compiler Registered Developers & Views Breakdown
+                        </h3>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[850px]">
+                                <thead>
+                                    <tr class="border-b border-slate-100 text-xs uppercase font-extrabold text-slate-400">
+                                        <th class="p-3">Developer Profile</th>
+                                        <th class="p-3">Phone & UPI Info</th>
+                                        <th class="p-3 text-center">Wallet Balance</th>
+                                        <th class="p-3 text-center">Today Views & Earn</th>
+                                        <th class="p-3 text-center">Yesterday Views & Earn</th>
+                                        <th class="p-3 text-center">Month Views & Earn</th>
+                                        <th class="p-3 text-center">Total Views & Earn</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="compiler-developers-table-body" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Table 2: All Published Custom HTML Websites List -->
+                    <div class="bg-white border border-purple-100 rounded-3xl p-6 shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-globe text-emerald-600"></i> All Published HTML Websites
+                        </h3>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[700px]">
+                                <thead>
+                                    <tr class="border-b border-slate-100 text-xs uppercase font-extrabold text-slate-400">
+                                        <th class="p-4">Developer / Owner</th>
+                                        <th class="p-4">Website Title & Slug URL</th>
+                                        <th class="p-4 text-center">Live Visits</th>
+                                        <th class="p-4 text-center">Monetization Status</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="compiler-websites-table-body" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 7: SETTINGS & LOGS                                    -->
+                <!-- ========================================================= -->
+                <div id="tab-settings" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900">Admin Settings & Activity Logs</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">Configure minimum payout limits, support contacts and view audit logs</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <h3 class="font-extrabold text-slate-900 text-base">Platform Configuration</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Minimum Withdrawal Amount (₹)</label>
+                                <input type="number" id="setting-min-withdrawal" value="1000" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">WhatsApp Support Phone (with country code)</label>
+                                <input type="text" id="setting-whatsapp" value="918477092254" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <button onclick="saveGlobalSettings()" class="bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-extrabold px-6 py-3 rounded-xl text-xs transition shadow-md shadow-brand-500/20">
+                                Save Settings
+                            </button>
+                        </div>
+
+                        <!-- Currency Mode Switcher Card -->
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-brand-100 text-brand-700 rounded-2xl flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-arrows-rotate text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 text-base">💱 User Panel Currency Display Mode</h3>
+                                    <p class="text-xs text-slate-500">Choose whether creators see their CPM rate, earnings, & wallet balance in Dollars ($) or Rupees (₹)</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div id="mode-card-inr" onclick="setPlatformCurrencyMode('INR')" class="p-4 rounded-2xl border-2 border-brand-600 bg-purple-50 cursor-pointer text-center transition">
+                                    <span class="text-xl block mb-1">🇮🇳 ₹</span>
+                                    <strong class="text-xs text-slate-900 block font-black">Rupees (INR ₹)</strong>
+                                    <span class="text-[10px] text-slate-500">Show earnings in ₹ Rupees</span>
+                                </div>
+                                <div id="mode-card-usd" onclick="setPlatformCurrencyMode('USD')" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer text-center transition">
+                                    <span class="text-xl block mb-1">🇺🇸 $</span>
+                                    <strong class="text-xs text-slate-900 block font-black">Dollars (USD $)</strong>
+                                    <span class="text-[10px] text-slate-500">Show earnings in $ Dollars</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- USD to INR Exchange Rate Card -->
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-emerald-100 text-emerald-800 rounded-2xl flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-dollar-sign text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 text-base">USD ($) to INR (₹) Today Google Exchange Rate</h3>
+                                    <p class="text-xs text-slate-500">Auto-fetches live Google USD rate or set custom rate for dollar conversions</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <div class="relative flex-1">
+                                    <span class="absolute left-3.5 top-3.5 text-slate-400 font-bold text-xs">$1 = ₹</span>
+                                    <input type="number" id="usd-inr-rate-input" value="86.50" step="0.01" class="w-full pl-14 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <button onclick="fetchLiveUsdRate()" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold px-4 py-3 rounded-xl text-xs transition shadow-xs flex items-center gap-1.5">
+                                    <i class="fa-solid fa-globe text-emerald-400"></i> Sync Google Rate
+                                </button>
+                                <button onclick="saveUsdToInrRate()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-xl text-xs transition shadow-md">
+                                    Save Rate
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                            <h3 class="font-extrabold text-slate-900 text-base">Admin Security Profile</h3>
+                            <div class="p-4 bg-purple-50 rounded-2xl space-y-2 text-xs">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Authorized Email:</span>
+                                    <span id="settings-admin-email" class="font-extrabold text-slate-900">Active Admin</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Role Status:</span>
+                                    <span id="settings-role-badge" class="font-extrabold text-emerald-600">👑 MASTER_OWNER_ADMIN</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Firestore Mode:</span>
+                                    <span class="font-mono font-bold text-slate-700">Realtime Listener</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Master Owner Sub-Admin Accounts Management Box -->
+                    <div id="subadmin-control-box" class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+                            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                                <i class="fa-solid fa-user-shield text-brand-600"></i> Sub-Admin Accounts & Owner Controls
+                            </h3>
+                            <span class="text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-extrabold">👑 Master Owner: ashishlawaniya55@gmail.com</span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium">Only the Master Owner can manage, revoke or delete Sub-Admin accounts and track their activity logs.</p>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-purple-50/60 border-b border-purple-100 text-slate-700 text-xs uppercase font-extrabold tracking-wider">
+                                        <th class="p-3">Admin Name & Email</th>
+                                        <th class="p-3">Role Status</th>
+                                        <th class="p-3 text-right">Master Owner Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subadmin-table-body" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Admin Audit Activity Logs -->
+                    <div class="bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-list text-brand-600"></i> Admin Audit Activity Logs
+                            </h3>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-500">Filter by Admin Email:</span>
+                                <select id="log-email-filter" onchange="renderAdminLogs()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="all">All Admins Logs</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-purple-50/60 border-b border-purple-100 text-slate-700 text-xs uppercase font-extrabold tracking-wider">
+                                        <th class="p-3">Timestamp</th>
+                                        <th class="p-3">Admin Email</th>
+                                        <th class="p-3">Action</th>
+                                        <th class="p-3">Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activity-logs-body" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALS                                                    -->
+    <!-- ========================================================= -->
+    <!-- User Details Modal -->
+    <div id="user-clicks-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl border border-purple-100 max-w-2xl w-full p-6 space-y-4 max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                <div>
+                    <h3 id="modal-user-title" class="text-lg font-black text-slate-900">User Analytics</h3>
+                    <p id="modal-user-subtitle" class="text-xs text-slate-500 font-mono font-semibold"></p>
+                </div>
+                <button onclick="closeUserClicksModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm transition">
+                    ✕
+                </button>
+            </div>
+            <div id="modal-clicks-content" class="flex-1 overflow-y-auto custom-scrollbar space-y-4 text-xs font-medium">
+                <p class="text-slate-400">Loading user details...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approve Withdrawal Modal -->
+    <div id="withdrawal-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl border border-purple-100 max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <h3 class="text-lg font-black text-slate-900">Approve Payout Request</h3>
+            <p id="withdrawal-modal-desc" class="text-xs font-semibold text-slate-600"></p>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Transaction ID / UTR Ref Number</label>
+                <input type="text" id="withdrawal-txnid-input" placeholder="e.g. UTR3948201934" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="confirmWithdrawalApproval()" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold py-3 rounded-xl text-xs transition">
+                    Confirm Paid
+                </button>
+                <button onclick="closeWithdrawalModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold py-3 rounded-xl text-xs transition">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT & FIREBASE ENGINE                              -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import {
+            getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider,
+            signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc, addDoc, increment
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyClnyqnHOdEFt1q-bfHJ5ns1y6TQn2bnQo",
+            authDomain: "growx-influncers.firebaseapp.com",
+            projectId: "growx-influncers",
+            storageBucket: "growx-influncers.firebasestorage.app",
+            messagingSenderId: "52296296811",
+            appId: "1:52296296811:web:default"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const AUTHORIZED_ADMIN_EMAIL = "ashishlawaniya55@gmail.com";
+
+        // Global Application State
+        let usersMap = {};
+        let allLinks = [];
+        let allWithdrawals = [];
+        let globalSettings = { minWithdrawal: 1000, whatsapp: "918477092254", defaultCpm: 100 };
+        let currentWithdrawalIdToApprove = null;
+        let withdrawalFilter = "all";
+
+        // Chart Instances
+        let dashboardClickChart = null;
+        let dashboardSourceChart = null;
+        let analyticsDailyClickChart = null;
+        let analyticsDailyEarningChart = null;
+
+        // Toast Helper
+        window.showToast = (msg, type = "success") => {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colorClass = type === "error" ? "bg-rose-600 text-white" : "bg-slate-900 text-white border border-purple-500/30";
+            toast.className = `p-4 rounded-2xl shadow-xl text-xs font-bold transition-all transform translate-y-2 pointer-events-auto flex items-center justify-between ${colorClass}`;
+            toast.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="ml-3 text-xs opacity-80">✕</button>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 4000);
+        };
+
+        // Navigation & Menu Helpers
+        window.toggleMobileMenu = () => {
+            document.getElementById('sidebar').classList.toggle('hidden');
+        };
+
+        window.switchTab = (tabId, btn) => {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-500/20');
+                b.classList.add('text-slate-600', 'hover:bg-purple-50', 'hover:text-brand-700');
+            });
+            if (btn) {
+                btn.classList.add('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-500/20');
+                btn.classList.remove('text-slate-600', 'hover:bg-purple-50', 'hover:text-brand-700');
+            }
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('hidden');
+            }
+        };
+
+        window.switchAuthTab = (type) => {
+            if (type === 'signin') {
+                document.getElementById('auth-form-signin').classList.remove('hidden');
+                document.getElementById('auth-form-signup').classList.add('hidden');
+                document.getElementById('tab-btn-signin').className = "flex-1 py-3 rounded-xl bg-brand-600 text-white shadow-sm transition";
+                document.getElementById('tab-btn-signup').className = "flex-1 py-3 rounded-xl text-slate-400 hover:text-white transition";
+            } else {
+                document.getElementById('auth-form-signin').classList.add('hidden');
+                document.getElementById('auth-form-signup').classList.remove('hidden');
+                document.getElementById('tab-btn-signup').className = "flex-1 py-3 rounded-xl bg-brand-600 text-white shadow-sm transition";
+                document.getElementById('tab-btn-signin').className = "flex-1 py-3 rounded-xl text-slate-400 hover:text-white transition";
+            }
+        };
+
+        function getTodayIndiaDay() {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(new Date());
+            const get = (type) => parts.find(p => p.type === type)?.value || '';
+            return `${get('year')}-${get('month')}-${get('day')}`;
+        }
+
+        function getYesterdayIndiaDay() {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(d);
+            const get = (type) => parts.find(p => p.type === type)?.value || '';
+            return `${get('year')}-${get('month')}-${get('day')}`;
+        }
+
+        let knownUserIds = null;
+
+        function playNotificationSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.4);
+            } catch (_) {}
+        }
+
+        function getTimeAgo(createdIso) {
+            if (!createdIso) return "";
+            try {
+                const createdDate = new Date(createdIso);
+                if (isNaN(createdDate.getTime())) return "";
+
+                const now = new Date();
+                const diffMs = now.getTime() - createdDate.getTime();
+                const diffSecs = Math.floor(diffMs / 1000);
+                const diffMins = Math.floor(diffSecs / 60);
+                const diffHours = Math.floor(diffMins / 60);
+                const diffDays = Math.floor(diffHours / 24);
+
+                if (diffSecs < 60) return "Just now";
+                if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`;
+                if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+                if (diffDays === 1) return `1 day ago`;
+                return `${diffDays} days ago`;
+            } catch (_) {
+                return "";
+            }
+        }
+
+        function getUserJoinBadge(createdIso) {
+            if (!createdIso) return '';
+
+            const today = getTodayIndiaDay();
+            const yesterday = getYesterdayIndiaDay();
+
+            let joinDay = '';
+            if (createdIso.includes('T')) {
+                joinDay = createdIso.split('T')[0];
+            } else if (createdIso.includes(' ')) {
+                joinDay = createdIso.split(' ')[0];
+            } else {
+                joinDay = createdIso.substring(0, 10);
+            }
+
+            const timeAgoStr = getTimeAgo(createdIso);
+            const timeAgoFormatted = timeAgoStr ? ` • ${timeAgoStr}` : '';
+
+            if (joinDay === today) {
+                return `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pulse">🔥 Joined Today${timeAgoFormatted}</span>`;
+            } else if (joinDay === yesterday) {
+                return `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-300">⚡ Joined Yesterday${timeAgoFormatted}</span>`;
+            }
+            return '';
+        }
+
+        async function logAdminActivity(action, details) {
+            try {
+                const user = auth.currentUser;
+                await addDoc(collection(db, "admin_logs"), {
+                    timestamp: new Date().toISOString(),
+                    adminEmail: user ? user.email : AUTHORIZED_ADMIN_EMAIL,
+                    action: action,
+                    details: details
+                });
+            } catch (e) {
+                console.log("Activity log error:", e);
+            }
+        }
+
+        // Catch redirect login result
+        getRedirectResult(auth).catch(e => {
+            console.error("Redirect Error:", e);
+            const errEl = document.getElementById('login-error');
+            if (errEl) {
+                errEl.innerText = "Redirect Login Error: " + e.message;
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        // =========================================================
+        // AUTHENTICATION HANDLERS
+        // =========================================================
+        document.getElementById('google-login-btn').onclick = async () => {
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            const btn = document.getElementById('google-login-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin mr-1"></i> Signing in with Google...`;
+
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                await processAdminAuth(user);
+            } catch (e) {
+                console.error("Google login error:", e);
+                if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-user') {
+                    errEl.innerText = "Popup closed. Redirecting to Google Login...";
+                    errEl.classList.remove('hidden');
+                    try {
+                        const provider = new GoogleAuthProvider();
+                        await signInWithRedirect(auth, provider);
+                    } catch (redErr) {
+                        errEl.innerText = "Redirect Error: " + redErr.message;
+                    }
+                } else {
+                    errEl.innerText = "Sign-in Error (" + (e.code || "error") + "): " + e.message;
+                    errEl.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-brands fa-google text-brand-600 text-base"></i> Sign In with Admin Google Account`;
+            }
+        };
+
+        window.handleEmailSignIn = async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            const email = document.getElementById('signin-email').value.trim();
+            const password = document.getElementById('signin-password').value.trim();
+
+            const btn = document.getElementById('signin-submit-btn');
+            btn.disabled = true;
+            btn.innerText = "Verifying Credentials...";
+
+            try {
+                const res = await signInWithEmailAndPassword(auth, email, password);
+                await processAdminAuth(res.user);
+            } catch (err) {
+                errEl.innerText = "Login failed: " + err.message;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> Sign In to Admin Panel`;
+            }
+        };
+
+        async function processAdminAuth(user) {
+            const errEl = document.getElementById('login-error');
+            const userEmail = (user.email || "").trim().toLowerCase();
+            let isAuthorized = (userEmail === AUTHORIZED_ADMIN_EMAIL.toLowerCase());
+
+            if (!isAuthorized) {
+                try {
+                    for (let attempt = 0; attempt < 3; attempt++) {
+                        const userDoc = await getDoc(doc(db, "users", user.uid));
+                        if (userDoc.exists() && userDoc.data().role === "admin") {
+                            isAuthorized = true;
+                            break;
+                        }
+                        await new Promise(r => setTimeout(r, 300));
+                    }
+                } catch (e) {
+                    console.error("Role check error:", e);
+                }
+            }
+
+            if (!isAuthorized) {
+                if (errEl) {
+                    errEl.innerText = `Access Denied: Account (${user.email}) is not authorized as admin. Use secret code 885951 to register admin account.`;
+                    errEl.classList.remove('hidden');
+                }
+                await signOut(auth);
+                return false;
+            }
+
+            // Ensure role is admin in user doc
+            try {
+                await setDoc(doc(db, "users", user.uid), {
+                    id: user.uid,
+                    email: user.email,
+                    role: "admin"
+                }, { merge: true });
+            } catch (e) {
+                console.log("Role update notice:", e);
+            }
+
+            return true;
+        }
+
+        window.handleEmailSignUp = async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+
+            const secretCode = document.getElementById('signup-secret-code').value.trim();
+            if (secretCode !== "885951") {
+                errEl.innerText = "Access Denied: Invalid Security Secret Code! Secret code is 885951.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+
+            const btn = document.getElementById('signup-submit-btn');
+            btn.disabled = true;
+            btn.innerText = "Creating Admin Account...";
+
+            try {
+                const res = await createUserWithEmailAndPassword(auth, email, password);
+                const user = res.user;
+
+                // Write user doc as admin IMMEDIATELY
+                await setDoc(doc(db, "users", user.uid), {
+                    id: user.uid,
+                    email: email,
+                    name: name,
+                    role: "admin",
+                    disabled: false,
+                    cpm: 100.0,
+                    created: new Date().toISOString()
+                }, { merge: true });
+
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard-screen').classList.remove('hidden');
+                const adminMail = user.email || "Admin";
+                document.getElementById('sidebar-admin-email').innerText = adminMail;
+                const settingsEmailEl = document.getElementById('settings-admin-email');
+                if (settingsEmailEl) settingsEmailEl.innerText = adminMail;
+
+                initDashboardRealtime();
+                showToast("Admin account registered successfully!");
+            } catch (err) {
+                console.error("Admin Sign up error:", err);
+                let friendlyMsg = err.message;
+                if (err.code === 'auth/email-already-in-use') {
+                    friendlyMsg = "This admin email is already registered! Please click 'Admin Sign In' above.";
+                } else if (err.code === 'auth/weak-password') {
+                    friendlyMsg = "Password is too weak. Please use at least 6 characters.";
+                }
+                errEl.innerText = friendlyMsg;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-user-plus mr-1"></i> Register Admin Account`;
+            }
+        };
+
+        document.getElementById('logout-btn').onclick = async () => {
+            await signOut(auth);
+            showToast("Signed out safely.");
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const userEmail = (user.email || "").trim().toLowerCase();
+                let isAuthorized = (userEmail === AUTHORIZED_ADMIN_EMAIL.toLowerCase());
+
+                if (!isAuthorized) {
+                    try {
+                        const userDoc = await getDoc(doc(db, "users", user.uid));
+                        if (userDoc.exists() && userDoc.data().role === "admin") {
+                            isAuthorized = true;
+                        }
+                    } catch (e) {
+                        console.error("Role verify error:", e);
+                    }
+                }
+
+                if (!isAuthorized) {
+                    const errEl = document.getElementById('login-error');
+                    if (errEl) {
+                        errEl.innerText = `Unauthorized admin account.`;
+                        errEl.classList.remove('hidden');
+                    }
+                    await signOut(auth);
+                    return;
+                }
+
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard-screen').classList.remove('hidden');
+                const adminMail = user.email || "Admin";
+                document.getElementById('sidebar-admin-email').innerText = adminMail;
+                const settingsEmailEl = document.getElementById('settings-admin-email');
+                if (settingsEmailEl) settingsEmailEl.innerText = adminMail;
+
+                initDashboardRealtime();
+                logAdminActivity("ADMIN_LOGIN", `Logged in (${adminMail})`);
+            } else {
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('dashboard-screen').classList.add('hidden');
+            }
+        });
+
+        // =========================================================
+        // REALTIME FIRESTORE DATA ENGINE
+        // =========================================================
+        window.refreshAllData = () => {
+            initDashboardRealtime();
+            showToast("Refreshing live Firestore data...");
+        };
+
+        function initDashboardRealtime() {
+            const bannerText = document.getElementById('debug-banner-text');
+            if (bannerText) bannerText.innerText = "Connecting to Firestore realtime collections...";
+
+            // 1. Users Listener
+            onSnapshot(collection(db, "users"), (snapshot) => {
+                const isInitial = (knownUserIds === null);
+                if (isInitial) knownUserIds = new Set();
+
+                usersMap = {};
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data() || {};
+                    const uid = docSnap.id;
+
+                    usersMap[uid] = {
+                        id: uid,
+                        email: data.email || data.mail || data.userEmail || "No Email",
+                        name: data.name || data.displayName || data.userName || "Influencer",
+                        phone: data.phone || data.mobile || data.phoneNumber || "N/A",
+                        upiId: data.upiId || data.upi || "Not set",
+                        upiName: data.upiName || data.upiHolder || "N/A",
+                        cpm: Number(data.cpm) || Number(globalSettings.defaultCpm) || 100,
+                        accumulatedEarning: Number(data.accumulatedEarning) || 0,
+                        baseClicks: Number(data.baseClicks) || 0,
+                        activeTheme: data.activeTheme || "Default",
+                        purchasedThemes: data.purchasedThemes || ["Default"],
+                        referredBy: data.referredBy || "",
+                        disabled: Boolean(data.disabled),
+                        role: data.role || "user",
+                        type: data.type || "user",
+                        created: data.created || ""
+                    };
+
+                    if (!isInitial && !knownUserIds.has(uid)) {
+                        const newName = data.name || data.email || "New User";
+                        showToast(`🎉 NEW USER JOINED: ${newName}!`, "success");
+                        playNotificationSound();
+                    }
+                    knownUserIds.add(uid);
+                });
+
+                if (bannerText) bannerText.innerText = `Connected! Active Firestore listeners for ${snapshot.size} users.`;
+                renderUsersTable();
+                renderCpmTable();
+                renderLeaderboard();
+                renderSubAdminsTable();
+                if (window.renderCompilerBoysTable) window.renderCompilerBoysTable();
+            }, (err) => {
+                console.error("Users query error:", err);
+                if (bannerText) bannerText.innerText = `Error loading users: ${err.message}`;
+            });
+
+            // 2. Short Links Listener
+            onSnapshot(collection(db, "links"), (snapshot) => {
+                allLinks = snapshot.docs.map(d => {
+                    const data = d.data() || {};
+                    return {
+                        id: d.id,
+                        code: d.id || data.code,
+                        owner: data.owner || "unknown",
+                        url: data.url || "https://growxgames.com",
+                        clicks: Number(data.clicks) || 0,
+                        todayClicks: Number(data.todayClicks) || 0,
+                        lastClickDay: data.lastClickDay || "",
+                        dailyClicks: data.dailyClicks || {},
+                        sources: data.sources || {},
+                        disabled: Boolean(data.disabled)
+                    };
+                });
+                document.getElementById('stat-total-links').innerText = allLinks.length;
+                renderLinksTable();
+                renderUsersTable();
+                renderCpmTable();
+                renderLeaderboard();
+                updateAnalyticsCharts();
+            }, (err) => {
+                console.error("Links query error:", err);
+            });
+
+            // 3. Withdrawals Listener
+            onSnapshot(collection(db, "withdrawals"), (snapshot) => {
+                allWithdrawals = snapshot.docs.map(d => {
+                    const data = d.data() || {};
+                    return {
+                        id: d.id,
+                        owner: data.owner || "unknown",
+                        amount: Number(data.amount) || 0,
+                        upiId: data.upiId || "N/A",
+                        upiName: data.upiName || "N/A",
+                        status: data.status || "Pending",
+                        date: data.date || "N/A",
+                        transactionId: data.transactionId || ""
+                    };
+                });
+                renderWithdrawalsTable();
+                renderUsersTable();
+            }, (err) => {
+                console.error("Withdrawals query error:", err);
+            });
+
+            // 4. Custom Sites / Compiler Boys Listener
+            onSnapshot(collection(db, "custom_sites"), (snapshot) => {
+                allCustomSites = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (window.renderCompilerBoysTable) window.renderCompilerBoysTable();
+            });
+
+            // 4. Settings Listener
+            onSnapshot(doc(db, "settings", "global"), (snap) => {
+                if (snap.exists()) {
+                    globalSettings = snap.data();
+                    if (globalSettings.minWithdrawal) document.getElementById('setting-min-withdrawal').value = globalSettings.minWithdrawal;
+                    if (globalSettings.whatsapp) document.getElementById('setting-whatsapp').value = globalSettings.whatsapp;
+
+                    const defaultCpmInr = Number(globalSettings.defaultCpm) || 100;
+                    const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+                    const usdCpmVal = Math.round((defaultCpmInr / usdRate) * 100) / 100;
+
+                    const globalInrEl = document.getElementById('global-cpm-input');
+                    if (globalInrEl) globalInrEl.value = defaultCpmInr;
+
+                    const globalUsdEl = document.getElementById('global-cpm-usd-input');
+                    if (globalUsdEl) globalUsdEl.value = usdCpmVal;
+
+                    const usdInput = document.getElementById('usd-inr-rate-input');
+                    if (usdInput) usdInput.value = usdRate;
+
+                    const liveRateSpan = document.getElementById('cpm-live-usd-rate');
+                    if (liveRateSpan) liveRateSpan.innerText = `₹${usdRate.toFixed(2)}`;
+
+                    const compCpmEl = document.getElementById('compiler-cpm-input');
+                    if (compCpmEl) compCpmEl.value = globalSettings.compilerCpm || 80;
+
+                    const adScriptEl = document.getElementById('admin-ad-script-input');
+                    if (adScriptEl) adScriptEl.value = globalSettings.adminAdScript || "";
+
+                    const adToggle = document.getElementById('admin-ad-script-toggle');
+                    if (adToggle) adToggle.checked = globalSettings.adScriptEnabled !== false;
+
+                    renderUsersTable();
+                    if (window.renderCompilerBoysTable) window.renderCompilerBoysTable();
+                }
+            });
+
+            // 5. Admin Logs Listener
+            onSnapshot(query(collection(db, "admin_logs")), (snap) => {
+                allAdminLogs = snap.docs.map(d => d.data()).sort((a,b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+
+                // Populate filter dropdown with unique admin emails
+                const filterSelect = document.getElementById('log-email-filter');
+                if (filterSelect) {
+                    const currentSelection = filterSelect.value || 'all';
+                    const uniqueEmails = Array.from(new Set(allAdminLogs.map(l => l.adminEmail || AUTHORIZED_ADMIN_EMAIL)));
+                    let optHtml = `<option value="all">All Admins Logs</option>`;
+                    uniqueEmails.forEach(e => {
+                        optHtml += `<option value="${e}">${e}</option>`;
+                    });
+                    filterSelect.innerHTML = optHtml;
+                    filterSelect.value = currentSelection;
+                }
+
+                renderAdminLogs();
+            });
+        }
+
+        let allAdminLogs = [];
+
+        window.renderAdminLogs = () => {
+            const filterEmail = document.getElementById('log-email-filter')?.value || 'all';
+            let html = '';
+
+            const filtered = allAdminLogs.filter(l => {
+                if (filterEmail !== 'all' && (l.adminEmail || "").toLowerCase() !== filterEmail.toLowerCase()) {
+                    return false;
+                }
+                return true;
+            });
+
+            filtered.forEach(l => {
+                const time = l.timestamp ? new Date(l.timestamp).toLocaleString() : 'N/A';
+                html += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-3 font-mono text-slate-500 text-[11px]">${time}</td>
+                        <td class="p-3 font-bold text-slate-800">${l.adminEmail || AUTHORIZED_ADMIN_EMAIL}</td>
+                        <td class="p-3 font-extrabold text-brand-700">${l.action || 'LOG'}</td>
+                        <td class="p-3 text-slate-600 font-medium">${l.details || ''}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('activity-logs-body').innerHTML = html || `<tr><td colspan="4" class="p-4 text-center text-slate-400 font-semibold">No activity logs found for selected filter.</td></tr>`;
+        };
+
+        function renderSubAdminsTable() {
+            const userList = Object.values(usersMap);
+            const subAdmins = userList.filter(u => u.role === 'admin' || (u.email || "").toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase());
+
+            let html = '';
+            subAdmins.forEach(u => {
+                const email = u.email || "No Email";
+                const isMaster = email.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+
+                html += `
+                    <tr class="hover:bg-purple-50/40 border-b border-slate-100">
+                        <td class="p-3">
+                            <span class="font-black text-slate-900 text-xs">${u.name || 'Admin'}</span><br>
+                            <span class="text-slate-600 font-bold text-[11px]">${email}</span><br>
+                            <span class="text-[10px] text-slate-400 font-mono">UID: ${u.id}</span>
+                        </td>
+                        <td class="p-3">
+                            ${isMaster ?
+                                '<span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300">👑 MASTER OWNER ADMIN</span>' :
+                                '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-purple-100 text-brand-700">SUB-ADMIN</span>'
+                            }
+                        </td>
+                        <td class="p-3 text-right">
+                            ${isMaster ?
+                                '<span class="text-[11px] font-extrabold text-slate-400 italic">Protected Master Owner</span>' :
+                                `<button onclick="revokeSubAdmin('${u.id}', '${email}')" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs transition shadow-xs">
+                                    <i class="fa-solid fa-trash mr-1"></i> Revoke / Delete Admin
+                                </button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('subadmin-table-body').innerHTML = html || `<tr><td colspan="3" class="p-4 text-center text-slate-400 font-semibold">No sub-admins found.</td></tr>`;
+        }
+
+        window.revokeSubAdmin = async (uid, email) => {
+            const currentUserEmail = (auth.currentUser?.email || "").toLowerCase();
+            if (currentUserEmail !== AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
+                return showToast("Only Master Owner (ashishlawaniya55@gmail.com) can revoke sub-admins!", "error");
+            }
+
+            if (!confirm(`Are you sure you want to REVOKE admin privileges and delete Sub-Admin account "${email}"?`)) return;
+
+            try {
+                await updateDoc(doc(db, "users", uid), { role: "user" });
+                showToast(`Revoked admin account: ${email}`);
+                logAdminActivity("REVOKE_SUB_ADMIN", `Master Owner revoked admin privileges for ${email} (${uid})`);
+                renderSubAdminsTable();
+            } catch (e) {
+                showToast("Revoke error: " + e.message, "error");
+            }
+        };
+
+        // =========================================================
+        // RENDERING & COMPUTATION LOGIC
+        // =========================================================
+        function renderUsersTable() {
+            const searchVal = (document.getElementById('user-search-input')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('user-filter-status')?.value || 'all';
+            const today = getTodayIndiaDay();
+            const yesterday = getYesterdayIndiaDay();
+            const defaultCpm = Number(globalSettings.defaultCpm) || 100;
+
+            let html = '';
+            let selectHtml = '';
+
+            let totalUsers = 0;
+            let activeUsers = 0;
+            let suspendedUsers = 0;
+            let allTimeClicks = 0;
+            let todayClicksTotal = 0;
+            let yesterdayClicksTotal = 0;
+            let totalUserEarnings = 0;
+            let globalSources = { "Instagram": 0, "YouTube": 0, "Facebook": 0, "Direct": 0 };
+
+            const userList = Object.values(usersMap);
+            totalUsers = userList.length;
+
+            if (totalUsers === 0) {
+                html = `
+                    <tr>
+                        <td colspan="6" class="p-8 text-center text-slate-400 font-semibold">
+                            No registered users found in Firestore database.
+                            <br><br>
+                            <button onclick="createTestUser()" class="bg-brand-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md">
+                                + Create Test Influencer User
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                userList.forEach(u => {
+                    const uid = u.id || "no_id";
+                    const cpm = Number(u.cpm) || defaultCpm;
+                    const emailStr = u.email;
+                    const nameStr = u.name;
+                    const phoneStr = u.phone;
+                    const upiIdStr = u.upiId;
+                    const upiNameStr = u.upiName;
+
+                    const emailLower = emailStr.toLowerCase();
+                    const nameLower = nameStr.toLowerCase();
+                    const phoneLower = phoneStr.toLowerCase();
+
+                    if (searchVal && !emailLower.includes(searchVal) && !nameLower.includes(searchVal) && !phoneLower.includes(searchVal) && !uid.toLowerCase().includes(searchVal)) {
+                        return;
+                    }
+
+                    if (u.disabled) {
+                        suspendedUsers++;
+                        if (statusFilter === 'active') return;
+                    } else {
+                        activeUsers++;
+                        if (statusFilter === 'suspended') return;
+                    }
+
+                    const hasPremiumPlan = u.activeTheme !== "Default" || (u.purchasedThemes && u.purchasedThemes.length > 1);
+                    if (statusFilter === 'premium' && !hasPremiumPlan) return;
+
+                    const shortUid = uid.length >= 6 ? uid.substring(0, 6) : uid;
+                    selectHtml += `<option value="${uid}">${nameStr !== "Influencer" ? nameStr : emailStr} (${shortUid})</option>`;
+
+                    const userLinksDocs = allLinks.filter(l => l.owner === uid);
+                    let todayClicks = 0;
+                    let yesterdayClicks = 0;
+                    let uTotalClicks = 0;
+
+                    userLinksDocs.forEach(l => {
+                        const lClicks = Number(l.clicks) || 0;
+                        uTotalClicks += lClicks;
+
+                        if (l.dailyClicks) {
+                            Object.entries(l.dailyClicks).forEach(([day, count]) => {
+                                const c = Number(count) || 0;
+                                if (day === today) todayClicks += c;
+                                if (day === yesterday) yesterdayClicks += c;
+                            });
+                        }
+                        if (l.lastClickDay === today && todayClicks === 0) {
+                            todayClicks = Math.max(todayClicks, Number(l.todayClicks) || 0);
+                        }
+
+                        if (l.sources) {
+                            Object.entries(l.sources).forEach(([src, count]) => {
+                                const c = Number(count) || 0;
+                                if (globalSources[src] !== undefined) globalSources[src] += c; else globalSources["Direct"] += c;
+                            });
+                        }
+                    });
+
+                    allTimeClicks += uTotalClicks;
+                    todayClicksTotal += todayClicks;
+                    yesterdayClicksTotal += yesterdayClicks;
+
+                    const accEarning = Number(u.accumulatedEarning) || 0;
+                    const baseClicks = Number(u.baseClicks) || 0;
+                    const clicksSinceBase = Math.max(0, uTotalClicks - baseClicks);
+
+                    const todayEarnings = (todayClicks * cpm) / 1000.0;
+                    const uTotalEarnings = accEarning + (clicksSinceBase * cpm / 1000.0);
+                    totalUserEarnings += uTotalEarnings;
+
+                    const userPaidW = allWithdrawals
+                        .filter(w => w.owner === uid && (w.status === 'Completed' || w.status === 'Paid'))
+                        .reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+
+                    const themePrices = { "Gold": 99, "Cyberpunk": 79, "Emerald": 59, "Amethyst": 49, "Ruby": 39 };
+                    const themeSpend = (u.purchasedThemes || []).reduce((sum, t) => sum + (themePrices[t] || 0), 0);
+                    const userBalance = Math.max(0, uTotalEarnings - userPaidW - themeSpend);
+
+                    const themeBadge = u.activeTheme === "Gold" ? '<span class="bg-amber-100 text-amber-900 border border-amber-300 font-black px-2 py-0.5 rounded text-[10px] inline-block mt-1">👑 Royalty Gold Plan (₹99)</span>'
+                        : u.activeTheme === "Cyberpunk" ? '<span class="bg-purple-100 text-purple-900 font-black px-2 py-0.5 rounded text-[10px] inline-block mt-1">🖤 Cyberpunk Plan (₹79)</span>'
+                        : u.activeTheme === "Emerald" ? '<span class="bg-emerald-100 text-emerald-900 font-black px-2 py-0.5 rounded text-[10px] inline-block mt-1">💙 Emerald Plan (₹59)</span>'
+                        : u.activeTheme === "Amethyst" ? '<span class="bg-indigo-100 text-indigo-900 font-black px-2 py-0.5 rounded text-[10px] inline-block mt-1">💜 Amethyst Plan (₹49)</span>'
+                        : u.activeTheme === "Ruby" ? '<span class="bg-rose-100 text-rose-900 font-black px-2 py-0.5 rounded text-[10px] inline-block mt-1">❤️ Ruby Plan (₹39)</span>'
+                        : '';
+
+                    const uSources = { "Instagram": 0, "YouTube": 0, "Facebook": 0, "Direct": 0 };
+                    userLinksDocs.forEach(l => {
+                        if (l.sources) {
+                            Object.entries(l.sources).forEach(([src, count]) => {
+                                const c = Number(count) || 0;
+                                const srcLower = src.toLowerCase();
+                                if (srcLower.includes('insta')) uSources["Instagram"] += c;
+                                else if (srcLower.includes('yt') || srcLower.includes('tube')) uSources["YouTube"] += c;
+                                else if (srcLower.includes('fb') || srcLower.includes('face')) uSources["Facebook"] += c;
+                                else uSources["Direct"] += c;
+                            });
+                        }
+                    });
+
+                    const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+                    const userBalanceUsd = userBalance / usdRate;
+                    const uTotalEarningsUsd = uTotalEarnings / usdRate;
+
+                    html += `
+                        <tr class="hover:bg-purple-50/40 transition border-b border-slate-100">
+                            <td class="p-4">
+                                <span class="font-extrabold text-slate-900 text-sm">${nameStr}</span>${getUserJoinBadge(u.created)}<br>
+                                <span class="text-slate-600 font-semibold">${emailStr}</span><br>
+                                ${themeBadge ? themeBadge + '<br>' : ''}
+                                <span class="text-[10px] text-slate-400 font-mono">UID: ${uid}</span>
+                            </td>
+                            <td class="p-4 text-xs space-y-0.5">
+                                <div><i class="fa-solid fa-phone text-slate-400 mr-1"></i>${phoneStr}</div>
+                                <div><i class="fa-solid fa-building-columns text-brand-600 mr-1"></i>UPI: <strong class="text-slate-800">${upiIdStr}</strong></div>
+                                <div class="text-[11px] text-slate-400">Holder: ${upiNameStr}</div>
+                                <div class="text-[11px] text-amber-700 font-extrabold pt-1"><i class="fa-solid fa-key text-amber-500 mr-1"></i>Pass: <strong class="font-mono text-slate-900">${u.pass || 'Stored in Auth'}</strong></div>
+                            </td>
+                            <td class="p-4">
+                                <div class="flex items-center gap-1">
+                                    <span class="font-bold text-slate-400 text-xs">₹</span>
+                                    <input type="number" value="${cpm}" class="w-16 bg-slate-50 border border-slate-200 p-1.5 rounded-lg text-xs font-bold text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500" onchange="updateUserCpm('${uid}', this.value)">
+                                </div>
+                            </td>
+                            <td class="p-4 text-xs space-y-1">
+                                <div>Today: <strong class="text-brand-600">${todayClicks.toLocaleString()} Clicks</strong> (₹${todayEarnings.toFixed(2)})</div>
+                                <div>Total: <strong class="text-slate-900">${uTotalClicks.toLocaleString()} Clicks</strong> (₹${uTotalEarnings.toFixed(2)} / $${uTotalEarningsUsd.toFixed(2)})</div>
+                                <div>Balance: <strong class="text-emerald-600">₹${userBalance.toFixed(2)} ($${userBalanceUsd.toFixed(2)})</strong></div>
+                                <div class="flex flex-wrap gap-1 text-[10px] mt-1">
+                                    <span class="bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded font-bold">Insta: ${uSources["Instagram"]}</span>
+                                    <span class="bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded font-bold">YT: ${uSources["YouTube"]}</span>
+                                    <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold">FB: ${uSources["Facebook"]}</span>
+                                    <span class="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-bold">Direct: ${uSources["Direct"]}</span>
+                                </div>
+                            </td>
+                            <td class="p-4">
+                                ${u.disabled ?
+                                    '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">Suspended</span>' :
+                                    '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">Active</span>'
+                                }
+                            </td>
+                            <td class="p-4 text-right space-x-1">
+                                <button onclick="viewUserClicks('${uid}')" title="View Detailed Analytics" class="p-2 rounded-xl bg-purple-100 text-brand-700 hover:bg-brand-600 hover:text-white transition">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                </button>
+                                <button onclick="toggleUserStatus('${uid}', ${!u.disabled})" title="${u.disabled ? 'Activate User' : 'Suspend User'}" class="p-2 rounded-xl ${u.disabled ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-600 hover:text-white' : 'bg-amber-100 text-amber-700 hover:bg-amber-600 hover:text-white'} transition">
+                                    <i class="fa-solid ${u.disabled ? 'fa-user-check' : 'fa-user-slash'}"></i>
+                                </button>
+                                <button onclick="deleteUser('${uid}')" title="Delete Account" class="p-2 rounded-xl bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            document.getElementById('users-table-body').innerHTML = html;
+            document.getElementById('link-user-select').innerHTML = selectHtml;
+
+            // Stats Update
+            document.getElementById('stat-total-users').innerText = totalUsers;
+            document.getElementById('stat-active-users').innerText = activeUsers;
+            document.getElementById('stat-suspended-users').innerText = suspendedUsers;
+            document.getElementById('stat-all-clicks').innerText = allTimeClicks.toLocaleString();
+            document.getElementById('stat-today-clicks').innerText = todayClicksTotal.toLocaleString();
+            document.getElementById('stat-yesterday-clicks').innerText = yesterdayClicksTotal.toLocaleString();
+            document.getElementById('stat-total-earnings').innerText = "₹" + totalUserEarnings.toFixed(2);
+            document.getElementById('stat-today-earnings').innerText = "₹" + (todayClicksTotal * defaultCpm / 1000.0).toFixed(2);
+
+            document.getElementById('last-updated-time').innerText = new Date().toLocaleTimeString();
+        }
+
+        function renderLinksTable() {
+            const searchVal = (document.getElementById('link-search-input')?.value || '').toLowerCase();
+            let html = '';
+
+            const filtered = allLinks.filter(l => {
+                const code = (l.code || "").toLowerCase();
+                const owner = (l.owner || "").toLowerCase();
+                const url = (l.url || "").toLowerCase();
+                return !searchVal || code.includes(searchVal) || owner.includes(searchVal) || url.includes(searchVal);
+            });
+
+            if (filtered.length === 0) {
+                html = `<tr><td colspan="8" class="p-8 text-center text-slate-400 font-semibold">No shortened links found.</td></tr>`;
+            } else {
+                filtered.forEach(l => {
+                    const ownerUser = usersMap[l.owner] || {};
+                    const ownerName = ownerUser.name || ownerUser.email || l.owner;
+                    const userCpm = Number(ownerUser.cpm) || Number(globalSettings.defaultCpm) || 100;
+                    const clicks = Number(l.clicks) || 0;
+                    const earnings = (clicks * userCpm) / 1000.0;
+                    const fullShortUrl = `https://growx-influncers.web.app/${l.code}`;
+
+                    const lSources = { "Instagram": 0, "YouTube": 0, "Facebook": 0, "Direct": 0 };
+                    if (l.sources) {
+                        Object.entries(l.sources).forEach(([src, count]) => {
+                            const c = Number(count) || 0;
+                            const srcLower = src.toLowerCase();
+                            if (srcLower.includes('insta')) lSources["Instagram"] += c;
+                            else if (srcLower.includes('yt') || srcLower.includes('tube')) lSources["YouTube"] += c;
+                            else if (srcLower.includes('fb') || srcLower.includes('face')) lSources["Facebook"] += c;
+                            else lSources["Direct"] += c;
+                        });
+                    }
+
+                    html += `
+                        <tr class="hover:bg-purple-50/40 transition border-b border-slate-100">
+                            <td class="p-4 font-extrabold text-brand-700">
+                                <div class="flex items-center gap-2">
+                                    <span>${l.code}</span>
+                                    <button onclick="copyText('${fullShortUrl}')" class="text-[10px] bg-purple-100 hover:bg-purple-200 text-brand-700 px-2 py-0.5 rounded-lg font-bold">Copy</button>
+                                </div>
+                                <span class="text-[10px] text-slate-400 font-mono block mt-0.5">${fullShortUrl}</span>
+                            </td>
+                            <td class="p-4 text-xs font-bold text-slate-800">
+                                ${ownerName}
+                                <span class="text-[10px] text-slate-400 font-mono block">${l.owner.substring(0,8)}...</span>
+                            </td>
+                            <td class="p-4 text-xs text-slate-600 max-w-xs truncate">
+                                <a href="${l.url}" target="_blank" class="hover:underline text-indigo-600 font-medium">${l.url}</a>
+                            </td>
+                            <td class="p-4 font-bold text-brand-600">${l.todayClicks || 0}</td>
+                            <td class="p-4 font-black text-slate-900">
+                                ${clicks.toLocaleString()}
+                                <div class="flex flex-wrap gap-1 text-[10px] mt-1 font-normal">
+                                    <span class="bg-pink-100 text-pink-700 px-1 py-0.5 rounded font-bold">Insta: ${lSources["Instagram"]}</span>
+                                    <span class="bg-rose-100 text-rose-700 px-1 py-0.5 rounded font-bold">YT: ${lSources["YouTube"]}</span>
+                                    <span class="bg-blue-100 text-blue-700 px-1 py-0.5 rounded font-bold">FB: ${lSources["Facebook"]}</span>
+                                    <span class="bg-slate-100 text-slate-700 px-1 py-0.5 rounded font-bold">Direct: ${lSources["Direct"]}</span>
+                                </div>
+                            </td>
+                            <td class="p-4 font-bold text-emerald-600">₹${earnings.toFixed(2)}</td>
+                            <td class="p-4">
+                                ${l.disabled ?
+                                    '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Disabled</span>' :
+                                    '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Active</span>'
+                                }
+                            </td>
+                            <td class="p-4 text-right space-x-1">
+                                <button onclick="toggleLinkDisabled('${l.code}', ${!l.disabled})" title="Toggle Active Status" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-brand-600 hover:text-white transition">
+                                    <i class="fa-solid fa-power-off"></i>
+                                </button>
+                                <button onclick="deleteLink('${l.code}')" title="Delete Link" class="p-2 rounded-xl bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            document.getElementById('links-table-body').innerHTML = html;
+        }
+
+        function renderCpmTable() {
+            let html = '';
+            const userList = Object.values(usersMap);
+            const defaultCpm = Number(globalSettings.defaultCpm) || 100;
+
+            userList.forEach(u => {
+                const cpm = Number(u.cpm) || defaultCpm;
+                const userLinks = allLinks.filter(l => l.owner === u.id);
+                const totalClicks = userLinks.reduce((sum, l) => sum + (Number(l.clicks) || 0), 0);
+                const totalEarning = (totalClicks * cpm) / 1000.0;
+
+                html += `
+                    <tr class="hover:bg-purple-50/40 border-b border-slate-100">
+                        <td class="p-3 font-extrabold text-slate-900">${u.name}</td>
+                        <td class="p-3 font-mono font-black text-brand-700">₹${cpm}</td>
+                        <td class="p-3 font-bold text-slate-700">${totalClicks.toLocaleString()}</td>
+                        <td class="p-3 font-extrabold text-emerald-600">₹${totalEarning.toFixed(2)}</td>
+                        <td class="p-3 text-right">
+                            <div class="inline-flex items-center gap-1">
+                                <input type="number" value="${cpm}" class="w-20 p-1.5 rounded-lg border border-slate-200 text-xs font-bold text-center" id="input-cpm-${u.id}">
+                                <button onclick="saveUserCpmFromTab('${u.id}')" class="bg-brand-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs">Set</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('cpm-table-body').innerHTML = html || `<tr><td colspan="5" class="p-4 text-center text-slate-400">No users available.</td></tr>`;
+        }
+
+        window.filterWithdrawals = (status) => {
+            withdrawalFilter = status;
+            document.querySelectorAll('.w-filter-btn').forEach(btn => {
+                btn.className = "w-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-purple-50 transition";
+            });
+            event.target.className = "w-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white transition";
+            renderWithdrawalsTable();
+        };
+
+        function renderWithdrawalsTable() {
+            let html = '';
+            let pendingCount = 0;
+            let pendingSum = 0;
+            let paidSum = 0;
+
+            const filtered = allWithdrawals.filter(w => {
+                const status = w.status || 'Pending';
+                if (status === 'Pending') {
+                    pendingCount++;
+                    pendingSum += Number(w.amount) || 0;
+                }
+                if (status === 'Completed' || status === 'Paid') {
+                    paidSum += Number(w.amount) || 0;
+                }
+
+                if (withdrawalFilter === 'Pending') return status === 'Pending';
+                if (withdrawalFilter === 'Paid') return status === 'Completed' || status === 'Paid';
+                if (withdrawalFilter === 'Rejected') return status === 'Rejected';
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                html = `<tr><td colspan="6" class="p-8 text-center text-slate-400 font-semibold">No withdrawal requests found.</td></tr>`;
+            } else {
+                filtered.forEach(w => {
+                    const owner = usersMap[w.owner] || {};
+                    const ownerName = owner.name || owner.email || w.owner;
+                    const status = w.status || 'Pending';
+                    const isPaid = status === 'Completed' || status === 'Paid';
+                    const isRejected = status === 'Rejected';
+
+                    html += `
+                        <tr class="hover:bg-purple-50/40 border-b border-slate-100">
+                            <td class="p-4">
+                                <span class="font-extrabold text-slate-900">${ownerName}</span><br>
+                                <span class="text-[10px] text-slate-400 font-mono">UID: ${w.owner}</span>
+                            </td>
+                            <td class="p-4 font-black text-emerald-600 text-base">₹${w.amount}</td>
+                            <td class="p-4 text-xs space-y-0.5">
+                                <div class="flex items-center gap-1">
+                                    <span class="font-bold text-slate-900">${w.upiId}</span>
+                                    <button onclick="copyText('${w.upiId}')" class="text-[10px] bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 rounded font-bold">Copy</button>
+                                </div>
+                                <div class="text-[11px] text-slate-500">Name: ${w.upiName}</div>
+                            </td>
+                            <td class="p-4 text-xs text-slate-500 font-medium">${w.date}</td>
+                            <td class="p-4">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isPaid ? 'bg-emerald-100 text-emerald-700' : isRejected ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">
+                                    ${status}
+                                </span>
+                                ${w.transactionId ? `<span class="block text-[10px] font-mono text-slate-500 mt-1 font-bold">Txn: ${w.transactionId}</span>` : ''}
+                            </td>
+                            <td class="p-4 text-right space-x-1">
+                                ${!isPaid ? `<button onclick="openWithdrawalModal('${w.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-xs">Mark Paid</button>` : ''}
+                                ${!isRejected ? `<button onclick="rejectWithdrawal('${w.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 px-3 py-1.5 rounded-xl text-xs font-bold transition">Reject</button>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            document.getElementById('withdrawals-table-body').innerHTML = html;
+
+            document.getElementById('stat-pending-w').innerText = pendingCount;
+            document.getElementById('stat-pending-amount').innerText = "₹" + pendingSum.toFixed(2);
+            document.getElementById('stat-total-withdrawals').innerText = allWithdrawals.length;
+            document.getElementById('stat-paid-amount').innerText = "₹" + paidSum.toFixed(2);
+
+            const navBadge = document.getElementById('nav-pending-badge');
+            if (pendingCount > 0) {
+                navBadge.innerText = pendingCount;
+                navBadge.classList.remove('hidden');
+            } else {
+                navBadge.classList.add('hidden');
+            }
+        }
+
+        window.saveLeaderboardRewards = async () => {
+            const r1 = parseFloat(document.getElementById('reward-rank1-input').value) || 10.0;
+            const r2 = parseFloat(document.getElementById('reward-rank2-input').value) || 5.0;
+            const r3 = parseFloat(document.getElementById('reward-rank3-input').value) || 1.0;
+
+            await setDoc(doc(db, "settings", "global"), {
+                rewardRank1: r1,
+                rewardRank2: r2,
+                rewardRank3: r3,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+
+            showToast("Saved Leaderboard Prize Rewards!");
+            logAdminActivity("SAVE_LEADERBOARD_REWARDS", `R1=$${r1}, R2=$${r2}, R3=$${r3}`);
+        };
+
+        window.sendLeaderboardReward = async (uid, rank, prizeUsd) => {
+            const u = usersMap[uid];
+            const userName = u ? (u.name || u.email || uid) : uid;
+
+            const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+            const prizeInr = Math.round(prizeUsd * usdRate * 100) / 100;
+
+            if (!confirm(`Send $${prizeUsd} USD (₹${prizeInr.toFixed(2)}) Leaderboard Prize Reward to ${userName}?\nThis prize will be credited directly to their wallet balance!`)) return;
+
+            try {
+                await updateDoc(doc(db, "users", uid), {
+                    accumulatedEarning: increment(prizeInr)
+                });
+
+                showToast(`Successfully credited $${prizeUsd} USD (₹${prizeInr.toFixed(2)}) Prize Reward to ${userName}'s Wallet Balance! 🎁`);
+                logAdminActivity("SEND_LEADERBOARD_REWARD", `Sent Rank #${rank} Prize $${prizeUsd} USD (₹${prizeInr.toFixed(2)}) to ${uid}`);
+                renderUsersTable();
+                renderLeaderboard();
+            } catch (err) {
+                console.error("Reward credit error:", err);
+                showToast("Error sending reward: " + err.message, "error");
+            }
+        };
+
+        function renderLeaderboard() {
+            const userList = Object.values(usersMap);
+            const today = getTodayIndiaDay();
+            const currentMonth = today.substring(0, 7);
+
+            const r1Usd = Number(globalSettings.rewardRank1) || 10.0;
+            const r2Usd = Number(globalSettings.rewardRank2) || 5.0;
+            const r3Usd = Number(globalSettings.rewardRank3) || 1.0;
+
+            const r1Inp = document.getElementById('reward-rank1-input');
+            if (r1Inp) r1Inp.value = r1Usd;
+            const r2Inp = document.getElementById('reward-rank2-input');
+            if (r2Inp) r2Inp.value = r2Usd;
+            const r3Inp = document.getElementById('reward-rank3-input');
+            if (r3Inp) r3Inp.value = r3Usd;
+
+            const rankings = userList.map(u => {
+                const userLinks = allLinks.filter(l => l.owner === u.id);
+                let monthClicks = 0;
+                let totalClicks = 0;
+
+                userLinks.forEach(l => {
+                    const lClicks = Number(l.clicks) || 0;
+                    totalClicks += lClicks;
+                    if (l.dailyClicks) {
+                        Object.entries(l.dailyClicks).forEach(([day, count]) => {
+                            if (day.startsWith(currentMonth)) {
+                                monthClicks += Number(count) || 0;
+                            }
+                        });
+                    }
+                });
+
+                return { ...u, monthClicks, totalClicks };
+            }).sort((a,b) => b.monthClicks - a.monthClicks);
+
+            let html = '';
+            rankings.slice(0, 50).forEach((u, idx) => {
+                const rank = idx + 1;
+                const rankBadge = rank === 1 ? '🥇 <strong class="text-amber-500">#1</strong>'
+                    : rank === 2 ? '🥈 <strong class="text-slate-400">#2</strong>'
+                    : rank === 3 ? '🥉 <strong class="text-amber-700">#3</strong>'
+                    : `<strong class="text-slate-500">#${rank}</strong>`;
+
+                const prizeUsd = rank === 1 ? r1Usd : rank === 2 ? r2Usd : rank === 3 ? r3Usd : 0;
+                const eligibleBadge = prizeUsd > 0 ? `<span class="ml-2 bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-[10px] px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 shadow-xs">🟢 Eligible: $${prizeUsd.toFixed(2)} USD Prize</span>` : '';
+
+                const prizeBtn = prizeUsd > 0 ?
+                    `<button onclick="sendLeaderboardReward('${u.id}', ${rank}, ${prizeUsd})" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs transition shadow-xs flex items-center gap-1">
+                        <i class="fa-solid fa-gift"></i> Send $${prizeUsd} Reward
+                    </button>` :
+                    `<span class="text-[11px] text-slate-400 font-semibold italic">Top Rank Participant</span>`;
+
+                html += `
+                    <tr class="hover:bg-purple-50/40 border-b border-slate-100">
+                        <td class="p-3 text-xs font-bold">${rankBadge}</td>
+                        <td class="p-3">
+                            <span class="font-extrabold text-slate-900">${u.name}</span>${eligibleBadge}<br>
+                            <span class="text-slate-500 text-xs">${u.email}</span>
+                        </td>
+                        <td class="p-3 font-black text-brand-700">${u.monthClicks.toLocaleString()} Month Clicks</td>
+                        <td class="p-3 font-bold text-slate-600">${u.totalClicks.toLocaleString()} Total</td>
+                        <td class="p-3 text-right">${prizeBtn}</td>
+                    </tr>
+                `;
+            });
+
+            const lbBody = document.getElementById('leaderboard-table-body');
+            if (lbBody) lbBody.innerHTML = html || `<tr><td colspan="5" class="p-4 text-center text-slate-400 font-semibold">No leaderboard data available.</td></tr>`;
+        }
+
+        function updateAnalyticsCharts() {
+            const days = [];
+            const clicksMap = {};
+            const earningsMap = {};
+            const defaultCpm = Number(globalSettings.defaultCpm) || 100;
+
+            for (let i = 13; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+                }).formatToParts(d);
+                const dayStr = `${parts.find(p=>p.type==='year').value}-${parts.find(p=>p.type==='month').value}-${parts.find(p=>p.type==='day').value}`;
+                days.push(dayStr);
+                clicksMap[dayStr] = 0;
+                earningsMap[dayStr] = 0;
+            }
+
+            let totalSources = { "Instagram": 0, "YouTube": 0, "Facebook": 0, "Direct": 0 };
+
+            allLinks.forEach(l => {
+                const ownerUser = usersMap[l.owner] || {};
+                const cpm = Number(ownerUser.cpm) || defaultCpm;
+
+                if (l.dailyClicks) {
+                    Object.entries(l.dailyClicks).forEach(([day, count]) => {
+                        const cnt = Number(count) || 0;
+                        if (clicksMap[day] !== undefined) {
+                            clicksMap[day] += cnt;
+                            earningsMap[day] += (cnt * cpm) / 1000.0;
+                        }
+                    });
+                }
+                if (l.sources) {
+                    Object.entries(l.sources).forEach(([src, count]) => {
+                        const cnt = Number(count) || 0;
+                        if (totalSources[src] !== undefined) totalSources[src] += cnt; else totalSources["Direct"] += cnt;
+                    });
+                }
+            });
+
+            const clickCounts = days.map(d => clicksMap[d]);
+            const earningCounts = days.map(d => earningsMap[d]);
+
+            const ctx1 = document.getElementById('dashboardClickChart')?.getContext('2d');
+            if (ctx1) {
+                if (dashboardClickChart) dashboardClickChart.destroy();
+                dashboardClickChart = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: days.map(d => d.substring(5)),
+                        datasets: [{
+                            label: 'Clicks',
+                            data: clickCounts,
+                            borderColor: '#7c3aed',
+                            backgroundColor: 'rgba(124, 58, 237, 0.08)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 3,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            const ctx2 = document.getElementById('dashboardSourceChart')?.getContext('2d');
+            if (ctx2) {
+                if (dashboardSourceChart) dashboardSourceChart.destroy();
+                dashboardSourceChart = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Instagram', 'YouTube', 'Facebook', 'Direct'],
+                        datasets: [{
+                            data: [totalSources["Instagram"], totalSources["YouTube"], totalSources["Facebook"], totalSources["Direct"]],
+                            backgroundColor: ['#ec4899', '#ef4444', '#3b82f6', '#10b981']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            const ctx3 = document.getElementById('analyticsDailyClickChart')?.getContext('2d');
+            if (ctx3) {
+                if (analyticsDailyClickChart) analyticsDailyClickChart.destroy();
+                analyticsDailyClickChart = new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: days.map(d => d.substring(5)),
+                        datasets: [{
+                            label: 'Daily Clicks',
+                            data: clickCounts,
+                            backgroundColor: '#8b5cf6',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            const ctx4 = document.getElementById('analyticsDailyEarningChart')?.getContext('2d');
+            if (ctx4) {
+                if (analyticsDailyEarningChart) analyticsDailyEarningChart.destroy();
+                analyticsDailyEarningChart = new Chart(ctx4, {
+                    type: 'line',
+                    data: {
+                        labels: days.map(d => d.substring(5)),
+                        datasets: [{
+                            label: 'Daily Earnings (₹)',
+                            data: earningCounts,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 3
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        }
+
+        // =========================================================
+        // ADMIN ACTIONS
+        // =========================================================
+        window.copyText = (text) => {
+            navigator.clipboard.writeText(text);
+            showToast("Copied to clipboard!");
+        };
+
+        window.updateUserCpm = async (uid, val) => {
+            const numVal = parseFloat(val);
+            if (isNaN(numVal) || numVal < 0) return;
+
+            const u = usersMap[uid] || {};
+            const oldCpm = Number(u.cpm) || Number(globalSettings.defaultCpm) || 100;
+            const userLinks = allLinks.filter(l => l.owner === uid);
+            const currentTotalClicks = userLinks.reduce((sum, l) => sum + (Number(l.clicks) || 0), 0);
+
+            const prevAccumulated = Number(u.accumulatedEarning) || 0;
+            const prevBaseClicks = Number(u.baseClicks) || 0;
+            const clicksSinceBase = Math.max(0, currentTotalClicks - prevBaseClicks);
+            const newAccrued = prevAccumulated + (clicksSinceBase * oldCpm / 1000.0);
+
+            await updateDoc(doc(db, "users", uid), {
+                cpm: numVal,
+                accumulatedEarning: newAccrued,
+                baseClicks: currentTotalClicks
+            });
+
+            showToast(`Updated CPM to ₹${numVal}. Past earnings locked at ₹${newAccrued.toFixed(2)}`);
+            logAdminActivity("UPDATE_USER_CPM", `Set user ${uid} CPM to ₹${numVal} (Locked previous earnings: ₹${newAccrued.toFixed(2)})`);
+        };
+
+        window.saveUserCpmFromTab = (uid) => {
+            const val = document.getElementById(`input-cpm-${uid}`)?.value;
+            if (val) window.updateUserCpm(uid, val);
+        };
+
+        window.toggleUserStatus = async (uid, disabled) => {
+            await updateDoc(doc(db, "users", uid), { disabled });
+            showToast(disabled ? "User account suspended" : "User account activated");
+            logAdminActivity("TOGGLE_USER_STATUS", `Set user ${uid} disabled=${disabled}`);
+        };
+
+        window.deleteUser = async (uid) => {
+            const u = usersMap[uid] || {};
+            const userName = u.name || u.email || uid;
+            if (!confirm(`Are you sure you want to PERMANENTLY delete user "${userName}"?\nThis cannot be undone.`)) return;
+
+            try {
+                await deleteDoc(doc(db, "users", uid));
+                delete usersMap[uid];
+                renderUsersTable();
+                showToast(`Deleted user account ${userName}`);
+                logAdminActivity("DELETE_USER", `Deleted user ${uid} (${userName})`);
+            } catch (e) {
+                showToast("Delete error: " + e.message, "error");
+            }
+        };
+
+        window.createTestUser = async () => {
+            const testUid = "user_" + Date.now();
+            const newDoc = {
+                id: testUid,
+                email: `influencer${Math.floor(Math.random()*1000)}@gmail.com`,
+                name: "Test Influencer " + Math.floor(Math.random()*100),
+                role: "user",
+                disabled: false,
+                cpm: 150.0,
+                created: new Date().toISOString()
+            };
+            await setDoc(doc(db, "users", testUid), newDoc);
+            showToast("Created test influencer account!");
+            logAdminActivity("CREATE_TEST_USER", `Created account ${testUid}`);
+        };
+
+        window.fetchLiveUsdRate = async () => {
+            showToast("Fetching live USD to INR Google exchange rate...");
+            try {
+                const res = await fetch("https://open.er-api.com/v6/latest/USD");
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.rates && data.rates.INR) {
+                        const rate = Math.round(data.rates.INR * 100) / 100;
+                        const rateInput = document.getElementById('usd-inr-rate-input');
+                        if (rateInput) rateInput.value = rate;
+
+                        await setDoc(doc(db, "settings", "global"), { usdToInrRate: rate }, { merge: true });
+                        showToast(`Fetched & Saved Live Exchange Rate: $1 USD = ₹${rate} INR 🌐`);
+                        logAdminActivity("FETCH_LIVE_USD_RATE", `Set USD rate to $1 = ₹${rate}`);
+                        return rate;
+                    }
+                }
+            } catch (err) {
+                console.error("Live USD rate fetch error:", err);
+                showToast("Fetch error: " + err.message, "error");
+            }
+        };
+
+        window.onUsdCpmInput = (usdVal) => {
+            const numUsd = parseFloat(usdVal);
+            if (isNaN(numUsd) || numUsd <= 0) return;
+            const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+            const inrVal = Math.round(numUsd * usdRate * 100) / 100;
+            const inrInput = document.getElementById('global-cpm-input');
+            if (inrInput) inrInput.value = inrVal;
+        };
+
+        window.onInrCpmInput = (inrVal) => {
+            const numInr = parseFloat(inrVal);
+            if (isNaN(numInr) || numInr <= 0) return;
+            const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+            const usdVal = Math.round((numInr / usdRate) * 100) / 100;
+            const usdInput = document.getElementById('global-cpm-usd-input');
+            if (usdInput) usdInput.value = usdVal;
+        };
+
+        window.saveUsdToInrRate = async () => {
+            const val = parseFloat(document.getElementById('usd-inr-rate-input').value);
+            if (isNaN(val) || val <= 0) return showToast("Enter a valid USD to INR rate", "error");
+
+            await setDoc(doc(db, "settings", "global"), { usdToInrRate: val }, { merge: true });
+            showToast(`USD to INR Exchange Rate saved: $1 USD = ₹${val} INR`);
+            logAdminActivity("SAVE_USD_RATE", `Updated USD rate to $1 = ₹${val}`);
+        };
+
+        window.setPlatformCurrencyMode = async (mode) => {
+            await setDoc(doc(db, "settings", "global"), {
+                currencyMode: mode,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+
+            updateCurrencyModeUI(mode);
+            showToast(`User Panel Currency Mode set to ${mode === 'USD' ? '$ Dollars' : '₹ Rupees'}!`);
+            logAdminActivity("SET_CURRENCY_MODE", `Set currency mode to ${mode}`);
+        };
+
+        function updateCurrencyModeUI(mode) {
+            const inrCard = document.getElementById('mode-card-inr');
+            const usdCard = document.getElementById('mode-card-usd');
+            if (mode === 'USD') {
+                if (usdCard) usdCard.className = "p-4 rounded-2xl border-2 border-brand-600 bg-purple-50 cursor-pointer text-center transition";
+                if (inrCard) inrCard.className = "p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer text-center transition";
+            } else {
+                if (inrCard) inrCard.className = "p-4 rounded-2xl border-2 border-brand-600 bg-purple-50 cursor-pointer text-center transition";
+                if (usdCard) usdCard.className = "p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer text-center transition";
+            }
+        }
+
+        window.createShortLink = async () => {
+            const uid = document.getElementById('link-user-select').value;
+            const code = document.getElementById('link-code-input').value.trim();
+            const url = document.getElementById('link-url-input').value.trim();
+            if (!uid || !code || !url) return showToast("All fields are required", "error");
+
+            const snap = await getDoc(doc(db, "links", code));
+            if (snap.exists()) return showToast(`Short code "${code}" is already taken.`, "error");
+
+            await setDoc(doc(db, "links", code), {
+                id: code,
+                owner: uid,
+                code: code,
+                url: url,
+                clicks: 0,
+                todayClicks: 0,
+                earning: 0,
+                created: new Date().toISOString()
+            });
+
+            document.getElementById('link-code-input').value = "";
+            document.getElementById('link-url-input').value = "";
+            showToast("Short link created successfully!");
+            logAdminActivity("CREATE_SHORT_LINK", `Created link ${code} for owner ${uid}`);
+        };
+
+        window.toggleLinkDisabled = async (code, disabled) => {
+            await updateDoc(doc(db, "links", code), { disabled });
+            showToast(disabled ? "Link deactivated" : "Link activated");
+            logAdminActivity("TOGGLE_LINK_STATUS", `Set link ${code} disabled=${disabled}`);
+        };
+
+        window.deleteLink = async (code) => {
+            if (!confirm(`Delete short link "${code}"?`)) return;
+            await deleteDoc(doc(db, "links", code));
+            showToast("Short link deleted");
+            logAdminActivity("DELETE_LINK", `Deleted short link ${code}`);
+        };
+
+        window.openWithdrawalModal = (wid) => {
+            currentWithdrawalIdToApprove = wid;
+            const w = allWithdrawals.find(x => x.id === wid);
+            if (w) {
+                const owner = usersMap[w.owner] || {};
+                document.getElementById('withdrawal-modal-desc').innerText = `Approving payout of ₹${w.amount} for ${owner.name || owner.email || w.owner} (UPI: ${w.upiId})`;
+            }
+            document.getElementById('withdrawal-modal').classList.remove('hidden');
+        };
+
+        window.closeWithdrawalModal = () => {
+            document.getElementById('withdrawal-modal').classList.add('hidden');
+            currentWithdrawalIdToApprove = null;
+        };
+
+        window.sendWithdrawalPaidEmail = async (userEmail, userName, amount, upiId, txnId, dateStr) => {
+            try {
+                const templateParams = {
+                    to_email: userEmail,
+                    to_name: userName || "Creator",
+                    amount: "₹" + amount,
+                    upi_id: upiId || "N/A",
+                    txn_id: txnId || "MANUAL_PAYMENT",
+                    date: dateStr || new Date().toLocaleString()
+                };
+
+                await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        service_id: "service_growx",
+                        template_id: "template_payout",
+                        user_id: "public_key_growx",
+                        template_params: templateParams
+                    })
+                });
+            } catch (emailErr) {
+                console.warn("Email dispatch notice:", emailErr);
+            }
+        };
+
+        window.confirmWithdrawalApproval = async () => {
+            const txnId = document.getElementById('withdrawal-txnid-input').value.trim();
+            if (!currentWithdrawalIdToApprove) return;
+
+            const w = allWithdrawals.find(x => x.id === currentWithdrawalIdToApprove);
+            const owner = w ? (usersMap[w.owner] || {}) : {};
+            const targetEmail = owner.email || "User";
+
+            await updateDoc(doc(db, "withdrawals", currentWithdrawalIdToApprove), {
+                status: "Paid",
+                transactionId: txnId || "MANUAL_PAYMENT",
+                paidAt: new Date().toISOString()
+            });
+
+            if (targetEmail && targetEmail.includes("@")) {
+                sendWithdrawalPaidEmail(targetEmail, owner.name, w ? w.amount : 0, w ? w.upiId : "N/A", txnId || "MANUAL_PAYMENT", w ? w.date : "");
+            }
+
+            showToast(`Withdrawal marked as PAID! Email notice dispatched to ${targetEmail}`);
+            logAdminActivity("APPROVE_WITHDRAWAL", `Approved payout ${currentWithdrawalIdToApprove} Txn:${txnId}`);
+            closeWithdrawalModal();
+        };
+
+        window.rejectWithdrawal = async (wid) => {
+            if (!confirm("Reject this withdrawal request?")) return;
+            await updateDoc(doc(db, "withdrawals", wid), { status: "Rejected" });
+            showToast("Withdrawal request rejected.");
+            logAdminActivity("REJECT_WITHDRAWAL", `Rejected payout ${wid}`);
+        };
+
+        window.saveGlobalCpm = async () => {
+            const val = parseFloat(document.getElementById('global-cpm-input').value);
+            if (isNaN(val) || val <= 0) return showToast("Enter a valid CPM rate", "error");
+
+            if (!confirm(`Save global CPM as ₹${val} and update ALL users to CPM ₹${val}?\n(All previous user earnings will be preserved/locked).`)) return;
+
+            await setDoc(doc(db, "settings", "global"), { defaultCpm: val }, { merge: true });
+
+            const userList = Object.values(usersMap);
+            for (const u of userList) {
+                const uid = u.id;
+                const oldCpm = Number(u.cpm) || Number(globalSettings.defaultCpm) || 100;
+                const userLinks = allLinks.filter(l => l.owner === uid);
+                const currentTotalClicks = userLinks.reduce((sum, l) => sum + (Number(l.clicks) || 0), 0);
+
+                const prevAccumulated = Number(u.accumulatedEarning) || 0;
+                const prevBaseClicks = Number(u.baseClicks) || 0;
+                const clicksSinceBase = Math.max(0, currentTotalClicks - prevBaseClicks);
+                const newAccrued = prevAccumulated + (clicksSinceBase * oldCpm / 1000.0);
+
+                await updateDoc(doc(db, "users", uid), {
+                    cpm: val,
+                    accumulatedEarning: newAccrued,
+                    baseClicks: currentTotalClicks
+                });
+            }
+
+            showToast(`Global CPM set to ₹${val} and applied to all users!`);
+            logAdminActivity("SAVE_GLOBAL_CPM", `Updated global CPM to ₹${val} for ${userList.length} users`);
+        };
+
+        window.saveGlobalSettings = async () => {
+            const minWithdrawal = parseFloat(document.getElementById('setting-min-withdrawal').value || '1000');
+            const whatsapp = document.getElementById('setting-whatsapp').value.trim();
+            await setDoc(doc(db, "settings", "global"), { minWithdrawal, whatsapp }, { merge: true });
+            showToast("Global platform settings updated!");
+            logAdminActivity("SAVE_GLOBAL_SETTINGS", `MinWithdrawal=₹${minWithdrawal}, WhatsApp=${whatsapp}`);
+        };
+
+        let allCustomSites = [];
+
+        window.saveCompilerCpmRate = async () => {
+            const val = parseFloat(document.getElementById('compiler-cpm-input').value);
+            if (isNaN(val) || val <= 0) return showToast("Enter a valid CPM rate", "error");
+
+            await setDoc(doc(db, "settings", "global"), { compilerCpm: val }, { merge: true });
+            showToast(`Compiler Default CPM rate updated to ₹${val} / 1,000 views!`);
+            logAdminActivity("SAVE_COMPILER_CPM", `Updated Compiler CPM to ₹${val}`);
+        };
+
+        window.saveAdminAdScript = async () => {
+            const code = document.getElementById('admin-ad-script-input').value;
+            const enabled = document.getElementById('admin-ad-script-toggle').checked;
+
+            await setDoc(doc(db, "settings", "global"), {
+                adminAdScript: code,
+                adScriptEnabled: enabled,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+
+            showToast("Admin Ad Script saved! Will be auto-injected on all Approved custom sites.");
+            logAdminActivity("SAVE_ADMIN_AD_SCRIPT", `Updated Ad Script (Enabled=${enabled})`);
+        };
+
+        window.approveSiteMonetization = async (siteId) => {
+            await updateDoc(doc(db, "custom_sites", siteId), {
+                monetizationStatus: "Approved",
+                monetizationApprovedAt: new Date().toISOString()
+            });
+            showToast(`Approved monetization for website "${siteId}"! 🟢`);
+            logAdminActivity("APPROVE_SITE_MONETIZATION", `Approved site ${siteId}`);
+        };
+
+        window.rejectSiteMonetization = async (siteId) => {
+            await updateDoc(doc(db, "custom_sites", siteId), {
+                monetizationStatus: "Rejected",
+                monetizationRejectedAt: new Date().toISOString()
+            });
+            showToast(`Rejected monetization for website "${siteId}". 🔴`);
+            logAdminActivity("REJECT_SITE_MONETIZATION", `Rejected site ${siteId}`);
+        };
+
+        window.renderCompilerBoysTable = function() {
+            const cpm = Number(globalSettings.compilerCpm) || 80;
+            const today = getTodayIndiaDay();
+            const yesterday = getYesterdayIndiaDay();
+            const currentMonth = today.substring(0, 7);
+
+            // Render Table 0: Monetization Approval Requests
+            let requestsHtml = '';
+            allCustomSites.forEach(site => {
+                const status = site.monetizationStatus || "Not Monetized";
+                const isPending = status === "Pending";
+                const isApproved = status === "Approved";
+                const isRejected = status === "Rejected";
+
+                const owner = usersMap[site.owner] || { name: site.owner, email: "Unknown Owner" };
+                const fullUrl = `https://growx-influncers.web.app/${site.id}`;
+                const clicks = Number(site.clicks) || 0;
+
+                const statusBadge = isApproved ?
+                    `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold px-3 py-1 rounded-full text-xs">Approved 🟢</span>` :
+                    isPending ?
+                    `<span class="bg-amber-100 text-amber-800 border border-amber-300 font-extrabold px-3 py-1 rounded-full text-xs">Pending Verification ⏳</span>` :
+                    isRejected ?
+                    `<span class="bg-rose-100 text-rose-800 border border-rose-300 font-extrabold px-3 py-1 rounded-full text-xs">Rejected 🔴</span>` :
+                    `<span class="bg-slate-100 text-slate-700 font-extrabold px-3 py-1 rounded-full text-xs">Not Monetized</span>`;
+
+                requestsHtml += `
+                    <tr class="hover:bg-purple-50/40 transition border-b border-slate-100">
+                        <td class="p-3">
+                            <span class="font-extrabold text-slate-900 text-sm">${owner.name || 'Developer'}</span><br>
+                            <span class="text-slate-600 font-semibold text-xs">${owner.email}</span>
+                        </td>
+                        <td class="p-3">
+                            <span class="font-extrabold text-slate-900 text-sm">${site.title || site.id}</span><br>
+                            <span class="font-mono text-xs text-brand-700 font-bold">${fullUrl}</span>
+                        </td>
+                        <td class="p-3 text-center font-black text-slate-900 text-sm">${clicks.toLocaleString()} Visits</td>
+                        <td class="p-3 text-center">${statusBadge}</td>
+                        <td class="p-3 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                ${isApproved ? `
+                                    <button onclick="rejectSiteMonetization('${site.id}')" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs transition">
+                                        Disable Monetization
+                                    </button>
+                                ` : `
+                                    <button onclick="approveSiteMonetization('${site.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs transition">
+                                        Approve Monetization 🟢
+                                    </button>
+                                    <button onclick="rejectSiteMonetization('${site.id}')" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs transition">
+                                        Reject 🔴
+                                    </button>
+                                `}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const reqBody = document.getElementById('compiler-monetization-requests-body');
+            if (reqBody) reqBody.innerHTML = requestsHtml || `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-semibold">No custom sites found.</td></tr>`;
+
+            // Comprehensive Developer Mapping (Users Map + Custom Sites Owners)
+            const devMap = {};
+            Object.values(usersMap).forEach(u => {
+                const ownsSites = allCustomSites.some(s => s.owner === u.id);
+                if (u.type === "compiler_user" || ownsSites) {
+                    devMap[u.id] = {
+                        id: u.id,
+                        name: u.name || u.email?.split('@')[0] || "Developer",
+                        email: u.email || "No Email",
+                        phone: u.phone || "N/A",
+                        upiId: u.upiId || "N/A",
+                        upiName: u.upiName || "N/A",
+                        createdIso: u.created || "",
+                        created: u.created ? u.created.substring(0, 10) : "Registered"
+                    };
+                }
+            });
+
+            allCustomSites.forEach(s => {
+                if (s.owner && !devMap[s.owner]) {
+                    devMap[s.owner] = {
+                        id: s.owner,
+                        name: "Compiler Developer",
+                        email: "Developer (" + s.owner.substring(0, 8) + ")",
+                        phone: "N/A",
+                        upiId: "N/A",
+                        upiName: "N/A",
+                        createdIso: s.updatedAt || "",
+                        created: s.updatedAt ? s.updatedAt.substring(0, 10) : "Active"
+                    };
+                }
+            });
+
+            const devList = Object.values(devMap);
+
+            // Render Table 1: Developer Today, Yesterday, Month, Total Stats & Wallet Balance
+            let devHtml = '';
+            devList.forEach(dev => {
+                const devSites = allCustomSites.filter(s => s.owner === dev.id);
+
+                let devTotalVisits = 0;
+                let devTodayVisits = 0;
+                let devYesterdayVisits = 0;
+                let devMonthVisits = 0;
+
+                let devTotalEarn = 0;
+                let devTodayEarn = 0;
+                let devYesterdayEarn = 0;
+                let devMonthEarn = 0;
+
+                devSites.forEach(s => {
+                    const visits = Number(s.clicks) || 0;
+                    devTotalVisits += visits;
+
+                    let sToday = 0;
+                    let sYesterday = 0;
+                    let sMonth = 0;
+
+                    if (s.dailyClicks) {
+                        Object.entries(s.dailyClicks).forEach(([day, count]) => {
+                            const cnt = Number(count) || 0;
+                            if (day === today) sToday += cnt;
+                            if (day === yesterday) sYesterday += cnt;
+                            if (day.startsWith(currentMonth)) sMonth += cnt;
+                        });
+                    }
+
+                    devTodayVisits += sToday;
+                    devYesterdayVisits += sYesterday;
+                    devMonthVisits += sMonth;
+
+                    const siteEarn = (visits * cpm) / 1000.0;
+                    devTotalEarn += siteEarn;
+                    devTodayEarn += (sToday * cpm) / 1000.0;
+                    devYesterdayEarn += (sYesterday * cpm) / 1000.0;
+                    devMonthEarn += (sMonth * cpm) / 1000.0;
+                });
+
+                const devWithdrawals = allWithdrawals.filter(w => w.owner === dev.id && w.status !== "Rejected");
+                const devReserved = devWithdrawals.reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+                const devBalance = Math.max(0, devTotalEarn - devReserved);
+
+                const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+                const devBalanceUsd = devBalance / usdRate;
+                const devTotalEarnUsd = devTotalEarn / usdRate;
+                const devTodayEarnUsd = devTodayEarn / usdRate;
+                const devYesterdayEarnUsd = devYesterdayEarn / usdRate;
+                const devMonthEarnUsd = devMonthEarn / usdRate;
+
+                const uObj = usersMap[dev.id] || {};
+                const userPass = uObj.pass || "Stored in Auth";
+
+                devHtml += `
+                    <tr class="hover:bg-purple-50/40 transition border-b border-slate-100">
+                        <td class="p-3">
+                            <span class="font-extrabold text-slate-900 text-sm">${dev.name}</span>${getUserJoinBadge(dev.createdIso)}<br>
+                            <span class="text-slate-600 font-semibold text-xs">${dev.email}</span><br>
+                            <span class="text-[10px] text-slate-400 font-mono">UID: ${dev.id}</span>
+                        </td>
+                        <td class="p-3 text-xs space-y-0.5">
+                            <div><i class="fa-solid fa-phone text-slate-400 mr-1"></i>${dev.phone}</div>
+                            <div><i class="fa-solid fa-building-columns text-brand-600 mr-1"></i>UPI: <strong class="text-slate-800">${dev.upiId}</strong></div>
+                            <div class="text-[10px] text-slate-400">Holder: ${dev.upiName}</div>
+                            <div class="text-[10px] text-amber-700 font-extrabold pt-1"><i class="fa-solid fa-key text-amber-500 mr-1"></i>Pass: <strong class="font-mono text-slate-900">${userPass}</strong></div>
+                        </td>
+                        <td class="p-3 text-center">
+                            <span class="text-sm font-black text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 inline-block">
+                                ₹${devBalance.toFixed(2)}<br>
+                                <span class="text-[10px] text-slate-500 font-bold">$${devBalanceUsd.toFixed(2)} USD</span>
+                            </span>
+                        </td>
+                        <td class="p-3 text-center text-xs">
+                            <strong class="text-brand-700 block">${devTodayVisits.toLocaleString()} Views</strong>
+                            <span class="text-emerald-600 font-extrabold text-[11px]">₹${devTodayEarn.toFixed(2)} ($${devTodayEarnUsd.toFixed(2)})</span>
+                        </td>
+                        <td class="p-3 text-center text-xs">
+                            <strong class="text-blue-700 block">${devYesterdayVisits.toLocaleString()} Views</strong>
+                            <span class="text-emerald-600 font-extrabold text-[11px]">₹${devYesterdayEarn.toFixed(2)} ($${devYesterdayEarnUsd.toFixed(2)})</span>
+                        </td>
+                        <td class="p-3 text-center text-xs">
+                            <strong class="text-indigo-700 block">${devMonthVisits.toLocaleString()} Views</strong>
+                            <span class="text-emerald-600 font-extrabold text-[11px]">₹${devMonthEarn.toFixed(2)} ($${devMonthEarnUsd.toFixed(2)})</span>
+                        </td>
+                        <td class="p-3 text-center text-xs">
+                            <strong class="text-slate-900 block">${devTotalVisits.toLocaleString()} Views</strong>
+                            <span class="text-emerald-600 font-extrabold text-[11px]">₹${devTotalEarn.toFixed(2)} ($${devTotalEarnUsd.toFixed(2)})</span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const devBody = document.getElementById('compiler-developers-table-body');
+            if (devBody) devBody.innerHTML = devHtml || `<tr><td colspan="7" class="p-6 text-center text-slate-400 font-semibold">No registered developers found.</td></tr>`;
+
+            const devCountEl = document.getElementById('cb-developers-count');
+            if (devCountEl) devCountEl.innerText = devList.length;
+
+            // 2. Published HTML Websites List
+            let siteHtml = '';
+            let totalVisitsCount = 0;
+
+            if (allCustomSites.length === 0) {
+                siteHtml = `<tr><td colspan="5" class="p-8 text-center text-slate-400 font-semibold">No custom HTML websites published yet.</td></tr>`;
+            } else {
+                allCustomSites.forEach(site => {
+                    const owner = devMap[site.owner] || { name: site.owner, email: "Unknown Owner" };
+                    const fullUrl = `https://growx-influncers.web.app/${site.id}`;
+                    const visits = Number(site.clicks) || 0;
+                    totalVisitsCount += visits;
+
+                    siteHtml += `
+                        <tr class="hover:bg-purple-50/40 transition border-b border-slate-100">
+                            <td class="p-4">
+                                <span class="font-extrabold text-slate-900 text-sm">${owner.name}</span><br>
+                                <span class="text-slate-600 font-semibold text-xs">${owner.email}</span>
+                            </td>
+                            <td class="p-4">
+                                <span class="font-extrabold text-slate-900 text-sm">${site.title || site.id}</span><br>
+                                <span class="font-mono text-xs text-brand-700 font-bold">${fullUrl}</span>
+                            </td>
+                            <td class="p-4 text-center font-black text-emerald-600 text-sm">
+                                ${visits.toLocaleString()} Visits
+                            </td>
+                            <td class="p-4 text-center">
+                                <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold px-3 py-1 rounded-full text-xs">🟢 Active Monetization</span>
+                            </td>
+                            <td class="p-4 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <button onclick="openAdminAddViewsModal('${site.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl transition shadow-xs flex items-center gap-1">
+                                        <i class="fa-solid fa-plus"></i> Add Views
+                                    </button>
+                                    <a href="${fullUrl}" target="_blank" class="bg-slate-900 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl hover:bg-slate-800 transition">
+                                        Open Site
+                                    </a>
+                                    <button onclick="openAdminSiteModal('${site.id}')" class="bg-brand-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl hover:bg-brand-700 transition">
+                                        Edit Code
+                                    </button>
+                                    <button onclick="deleteAdminCustomSite('${site.id}')" class="bg-rose-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl hover:bg-rose-700 transition">
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            const sitesBody = document.getElementById('compiler-websites-table-body');
+            if (sitesBody) sitesBody.innerHTML = siteHtml;
+
+            // Calculate Global Compiler Performance Stats
+            let grandTotalVisits = 0;
+            let grandTodayVisits = 0;
+            let grandYesterdayVisits = 0;
+            let grandMonthVisits = 0;
+
+            let grandTotalEarn = 0;
+            let grandTodayEarn = 0;
+            let grandYesterdayEarn = 0;
+            let grandMonthEarn = 0;
+
+            allCustomSites.forEach(s => {
+                const visits = Number(s.clicks) || 0;
+                grandTotalVisits += visits;
+
+                let sToday = 0;
+                let sYesterday = 0;
+                let sMonth = 0;
+
+                if (s.dailyClicks) {
+                    Object.entries(s.dailyClicks).forEach(([day, count]) => {
+                        const cnt = Number(count) || 0;
+                        if (day === today) sToday += cnt;
+                        if (day === yesterday) sYesterday += cnt;
+                        if (day.startsWith(currentMonth)) sMonth += cnt;
+                    });
+                }
+
+                grandTodayVisits += sToday;
+                grandYesterdayVisits += sYesterday;
+                grandMonthVisits += sMonth;
+
+                const siteEarn = (visits * cpm) / 1000.0;
+                grandTotalEarn += siteEarn;
+                grandTodayEarn += (sToday * cpm) / 1000.0;
+                grandYesterdayEarn += (sYesterday * cpm) / 1000.0;
+                grandMonthEarn += (sMonth * cpm) / 1000.0;
+            });
+
+            const siteCountEl = document.getElementById('cb-sites-count');
+            if (siteCountEl) siteCountEl.innerText = allCustomSites.length;
+
+            const todayVisitsEl = document.getElementById('cb-today-visits');
+            if (todayVisitsEl) todayVisitsEl.innerText = `${grandTodayVisits.toLocaleString()} Views`;
+            const todayEarnEl = document.getElementById('cb-today-earnings');
+            if (todayEarnEl) todayEarnEl.innerText = "₹" + grandTodayEarn.toFixed(2);
+
+            const yestVisitsEl = document.getElementById('cb-yesterday-visits');
+            if (yestVisitsEl) yestVisitsEl.innerText = `${grandYesterdayVisits.toLocaleString()} Views`;
+            const yestEarnEl = document.getElementById('cb-yesterday-earnings');
+            if (yestEarnEl) yestEarnEl.innerText = "₹" + grandYesterdayEarn.toFixed(2);
+
+            const monthVisitsEl = document.getElementById('cb-month-visits');
+            if (monthVisitsEl) monthVisitsEl.innerText = `${grandMonthVisits.toLocaleString()} Views`;
+            const monthEarnEl = document.getElementById('cb-month-earnings');
+            if (monthEarnEl) monthEarnEl.innerText = "₹" + grandMonthEarn.toFixed(2);
+
+            const totalVisitsEl = document.getElementById('cb-total-visits');
+            if (totalVisitsEl) totalVisitsEl.innerText = `${grandTotalVisits.toLocaleString()} Views`;
+            const totalEarnEl = document.getElementById('cb-total-earnings');
+            if (totalEarnEl) totalEarnEl.innerText = "₹" + grandTotalEarn.toFixed(2);
+        };
+
+        window.openAdminSiteModal = (siteId) => {
+            const site = allCustomSites.find(s => s.id === siteId);
+            if (!site) return;
+            document.getElementById('admin-edit-site-id').value = site.id;
+            document.getElementById('admin-edit-site-title').value = site.title || site.id;
+            document.getElementById('admin-edit-site-code').value = site.html || "";
+            document.getElementById('admin-edit-site-modal').classList.remove('hidden');
+        };
+
+        window.closeAdminSiteModal = () => {
+            document.getElementById('admin-edit-site-modal').classList.add('hidden');
+        };
+
+        window.saveAdminSiteModal = async () => {
+            const siteId = document.getElementById('admin-edit-site-id').value;
+            const newTitle = document.getElementById('admin-edit-site-title').value.trim();
+            const newHtml = document.getElementById('admin-edit-site-code').value;
+
+            if (!siteId || !newHtml) return;
+
+            await updateDoc(doc(db, "custom_sites", siteId), {
+                title: newTitle,
+                html: newHtml,
+                updatedAt: new Date().toISOString()
+            });
+
+            showToast(`Updated HTML code for site ${siteId}!`);
+            logAdminActivity("UPDATE_CUSTOM_SITE", `Updated HTML code for site ${siteId}`);
+            closeAdminSiteModal();
+        };
+
+        window.deleteAdminCustomSite = async (siteId) => {
+            if (!confirm(`Delete custom website "${siteId}"?`)) return;
+            await deleteDoc(doc(db, "custom_sites", siteId));
+            showToast(`Deleted custom site ${siteId}`);
+            logAdminActivity("DELETE_CUSTOM_SITE", `Deleted custom site ${siteId}`);
+        };
+
+        let currentAddViewsSiteId = null;
+
+        window.openAdminAddViewsModal = (siteId) => {
+            currentAddViewsSiteId = siteId;
+            const site = allCustomSites.find(s => s.id === siteId);
+            if (!site) return;
+
+            document.getElementById('add-views-modal-subtitle').innerText = `Site Title: ${site.title || site.id} (Current Visits: ${Number(site.clicks || 0).toLocaleString()})`;
+            document.getElementById('add-views-count-input').value = "1000";
+            document.getElementById('admin-add-views-modal').classList.remove('hidden');
+        };
+
+        window.closeAdminAddViewsModal = () => {
+            document.getElementById('admin-add-views-modal').classList.add('hidden');
+            currentAddViewsSiteId = null;
+        };
+
+        window.saveAdminAddViews = async () => {
+            if (!currentAddViewsSiteId) return;
+            const site = allCustomSites.find(s => s.id === currentAddViewsSiteId);
+            if (!site) return;
+
+            const addCount = parseInt(document.getElementById('add-views-count-input').value || "0", 10);
+            if (isNaN(addCount) || addCount === 0) return showToast("Enter a valid views count", "error");
+
+            const today = getTodayIndiaDay();
+            const currentTotal = Number(site.clicks) || 0;
+            const currentToday = Number(site.todayClicks) || 0;
+
+            const newTotal = Math.max(0, currentTotal + addCount);
+            const newToday = Math.max(0, currentToday + addCount);
+
+            try {
+                const siteRef = doc(db, "custom_sites", currentAddViewsSiteId);
+                await updateDoc(siteRef, {
+                    clicks: newTotal,
+                    todayClicks: newToday,
+                    lastClickDay: today,
+                    [`dailyClicks.${today}`]: increment(addCount)
+                });
+
+                showToast(`Added ${addCount} views to website "${currentAddViewsSiteId}"!`);
+                logAdminActivity("ADD_CUSTOM_SITE_VIEWS", `Added ${addCount} views to custom site ${currentAddViewsSiteId}`);
+                closeAdminAddViewsModal();
+            } catch (err) {
+                console.error("Save add views error:", err);
+                showToast("Error adding views: " + err.message, "error");
+            }
+        };
+
+        window.viewUserClicks = (uid) => {
+            const u = usersMap[uid] || { name: 'User', email: uid };
+            const cpm = Number(u.cpm) || Number(globalSettings.defaultCpm) || 100;
+            document.getElementById('modal-user-title').innerText = u.name;
+            document.getElementById('modal-user-subtitle').innerText = `Email: ${u.email} | UID: ${uid} | Phone: ${u.phone} | UPI: ${u.upiId}`;
+
+            const userLinksDocs = allLinks.filter(l => l.owner === uid);
+            const dateMap = {};
+            const sourceMap = { "Instagram": 0, "YouTube": 0, "Facebook": 0, "Direct": 0 };
+
+            userLinksDocs.forEach(l => {
+                if (l.dailyClicks) {
+                    Object.entries(l.dailyClicks).forEach(([day, count]) => {
+                        dateMap[day] = (dateMap[day] || 0) + Number(count);
+                    });
+                }
+                if (l.sources) {
+                    Object.entries(l.sources).forEach(([src, count]) => {
+                        if (sourceMap[src] !== undefined) sourceMap[src] += Number(count); else sourceMap["Direct"] += Number(count);
+                    });
+                }
+            });
+
+            const sortedDates = Object.keys(dateMap).sort().reverse();
+
+            const themePrices = { "Gold": 99, "Cyberpunk": 79, "Emerald": 59, "Amethyst": 49, "Ruby": 39 };
+            const themeSpend = (u.purchasedThemes || []).reduce((sum, t) => sum + (themePrices[t] || 0), 0);
+            const activeThemeStr = u.activeTheme || "Default";
+            const purchasedListStr = (u.purchasedThemes || ["Default"]).join(", ");
+
+            let html = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3 p-4 bg-purple-50 rounded-2xl border border-purple-100">
+                        <div><span class="text-slate-500">Short Links:</span> <strong class="text-slate-900">${userLinksDocs.length}</strong></div>
+                        <div><span class="text-slate-500">CPM Rate:</span> <strong class="text-brand-700">₹${cpm} / 1k</strong></div>
+                        <div><span class="text-slate-500">UPI Holder:</span> <strong class="text-slate-900">${u.upiName}</strong></div>
+                        <div><span class="text-slate-500">UPI ID:</span> <strong class="text-slate-900">${u.upiId}</strong></div>
+                        <div><span class="text-slate-500">Active Theme:</span> <strong class="text-brand-700">${activeThemeStr}</strong></div>
+                        <div><span class="text-slate-500">Theme Spend:</span> <strong class="text-rose-600">₹${themeSpend.toFixed(2)}</strong></div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-2">Traffic Sources Breakdown</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 font-bold">
+                            <div class="p-2 bg-pink-50 text-pink-700 rounded-xl">Insta: ${sourceMap["Instagram"]}</div>
+                            <div class="p-2 bg-rose-50 text-rose-700 rounded-xl">YouTube: ${sourceMap["YouTube"]}</div>
+                            <div class="p-2 bg-blue-50 text-blue-700 rounded-xl">FB: ${sourceMap["Facebook"]}</div>
+                            <div class="p-2 bg-emerald-50 text-emerald-700 rounded-xl">Direct: ${sourceMap["Direct"]}</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+                        <h4 class="font-bold text-slate-900">Date-wise Clicks & Earnings Log</h4>
+            `;
+
+            if (sortedDates.length === 0) {
+                html += `<p class="text-slate-400 py-2">No click activity recorded yet.</p>`;
+            } else {
+                html += `<table class="w-full text-left border-collapse"><tr class="text-slate-400 border-b border-slate-100"><th class="py-1">Date</th><th class="py-1 text-center">Clicks</th><th class="py-1 text-right">Earnings</th></tr>`;
+                sortedDates.forEach(d => {
+                    const clk = dateMap[d];
+                    const ern = (clk * cpm) / 1000.0;
+                    html += `<tr class="border-b border-slate-100"><td class="py-2 font-mono text-slate-700">${d}</td><td class="py-2 text-center font-bold text-brand-600">${clk}</td><td class="py-2 text-right font-bold text-emerald-600">₹${ern.toFixed(2)}</td></tr>`;
+                });
+                html += `</table>`;
+            }
+
+            html += `</div></div>`;
+
+            document.getElementById('modal-clicks-content').innerHTML = html;
+            document.getElementById('user-clicks-modal').classList.remove('hidden');
+        };
+
+        window.closeUserClicksModal = () => document.getElementById('user-clicks-modal').classList.add('hidden');
+    </script>
+
+    <!-- Admin Edit Custom Site HTML Modal -->
+    <div id="admin-edit-site-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 space-y-4 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-black text-slate-900 text-base">Admin Code Editor - Edit User HTML Code</h3>
+                <button onclick="closeAdminSiteModal()" class="text-slate-400 hover:text-slate-900 text-lg">✕</button>
+            </div>
+            <input type="hidden" id="admin-edit-site-id">
+            <div>
+                <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Website Title</label>
+                <input type="text" id="admin-edit-site-title" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+            </div>
+            <div class="flex-1 flex flex-col min-h-[350px]">
+                <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">HTML/CSS/JS Code</label>
+                <textarea id="admin-edit-site-code" class="flex-1 w-full bg-slate-900 text-slate-200 font-mono text-xs p-4 rounded-2xl focus:outline-none resize-none custom-scrollbar leading-relaxed" spellcheck="false"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button onclick="closeAdminSiteModal()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">Cancel</button>
+                <button onclick="saveAdminSiteModal()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-brand-600 text-white shadow-md">Save & Publish Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Add/Override Custom Website Views Modal -->
+    <div id="admin-add-views-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-amber-500"></i> Add/Override Website Views
+                </h3>
+                <button onclick="closeAdminAddViewsModal()" class="text-slate-400 hover:text-slate-900 text-lg">✕</button>
+            </div>
+            <p id="add-views-modal-subtitle" class="text-xs font-bold text-brand-700 bg-purple-50 p-3 rounded-2xl border border-purple-100"></p>
+            <div>
+                <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">Views Count To Add (e.g. 1000)</label>
+                <input type="number" id="add-views-count-input" value="1000" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <span class="text-[10px] text-slate-400 font-semibold block mt-1">This will increase total views, today views, & developer wallet balance instantly.</span>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button onclick="closeAdminAddViewsModal()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700">Cancel</button>
+                <button onclick="saveAdminAddViews()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-white shadow-md">Add Views Now</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

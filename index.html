@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowX Link Shortener</title>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, collection } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyClnyqnHOdEFt1q-bfHJ5ns1y6TQn2bnQo",
+            authDomain: "growx-influncers.firebaseapp.com",
+            projectId: "growx-influncers",
+            storageBucket: "growx-influncers.firebasestorage.app",
+            messagingSenderId: "52296296811",
+            appId: "1:52296296811:web:default"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        function getTodayIndiaDay() {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Kolkata',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(new Date());
+            const get = (type) => parts.find(p => p.type === type)?.value || '';
+            return `${get('year')}-${get('month')}-${get('day')}`;
+        }
+
+        function getTimeFormatted() {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Kolkata',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).formatToParts(new Date());
+            const get = (type) => parts.find(p => p.type === type)?.value || '00';
+            return `${get('hour')}:${get('minute')}:${get('second')}`;
+        }
+
+        function detectSource() {
+            const ref = (document.referrer || "").toLowerCase();
+            const ua = (navigator.userAgent || "").toLowerCase();
+            const urlParams = new URLSearchParams(window.location.search);
+            const utmSrc = (urlParams.get("utm_source") || urlParams.get("source") || urlParams.get("ref") || "").toLowerCase();
+
+            if (ref.includes("instagram") || ref.includes("l.instagram") || ua.includes("instagram") || utmSrc.includes("instagram") || utmSrc.includes("insta")) {
+                return "Instagram";
+            }
+            if (ref.includes("youtube") || ref.includes("youtu.be") || ua.includes("youtube") || utmSrc.includes("youtube") || utmSrc.includes("yt")) {
+                return "YouTube";
+            }
+            if (ref.includes("facebook") || ref.includes("fb.com") || ref.includes("l.facebook") || ua.includes("fbav") || ua.includes("fban") || utmSrc.includes("facebook") || utmSrc.includes("fb")) {
+                return "Facebook";
+            }
+            if (ref.includes("t.me") || ref.includes("telegram") || ua.includes("telegram") || utmSrc.includes("telegram")) {
+                return "Telegram";
+            }
+            return "Direct";
+        }
+
+        async function handleRedirection() {
+            const pathSegments = window.location.pathname.split('/').filter(Boolean);
+            const code = pathSegments.length > 0 ? decodeURIComponent(pathSegments[0]) : "";
+
+            if (!code || code === 'index.html' || code === 'public') {
+                document.getElementById('status').innerText = "GrowX Influencers Link Shortener";
+                document.getElementById('subtext').innerText = "Active at https://growx-influncers.web.app/<code/>";
+                return;
+            }
+
+            if (code === 'admin' || code === 'admin.html') {
+                window.location.replace('/admin.html');
+                return;
+            }
+
+            if (code === 'user' || code === 'user.html') {
+                window.location.replace('/user.html');
+                return;
+            }
+
+            try {
+                const linkRef = doc(db, "links", code);
+                const linkSnap = await getDoc(linkRef);
+
+                if (linkSnap.exists()) {
+                    const data = linkSnap.data();
+                    const rawUrl = (data.url || "").trim();
+                    const owner = data.owner || "";
+
+                    if (rawUrl) {
+                        let targetUrl = rawUrl;
+                        if (!/^https?:\/\//i.test(targetUrl)) {
+                            targetUrl = "https://" + targetUrl;
+                        }
+
+                        let parsed;
+                        try {
+                            parsed = new URL(targetUrl);
+                        } catch (_) {
+                            parsed = null;
+                        }
+
+                        if (!parsed || (parsed.protocol !== "http:" && parsed.protocol !== "https:")) {
+                            document.getElementById('status').innerText = "Invalid destination URL.";
+                            return;
+                        }
+
+                        const today = getTodayIndiaDay();
+                        const ipLimitKey = `gx_click_${code}_${today}`;
+                        const currentIpClicks = parseInt(localStorage.getItem(ipLimitKey) || "0", 10);
+                        const isClickCountable = currentIpClicks < 2;
+
+                        if (isClickCountable) {
+                            localStorage.setItem(ipLimitKey, (currentIpClicks + 1).toString());
+
+                            const prevLastDay = (data.lastClickDay || "").trim();
+                            const isToday = (prevLastDay === today);
+                            const nextTodayClicks = isToday ? ((data.todayClicks || 0) + 1) : 1;
+                            const source = detectSource();
+                            const timeStr = getTimeFormatted();
+
+                            try {
+                                await updateDoc(linkRef, {
+                                    clicks: increment(1),
+                                    todayClicks: nextTodayClicks,
+                                    lastClickDay: today,
+                                    [`dailyClicks.${today}`]: increment(1),
+                                    [`sources.${source}`]: increment(1)
+                                });
+
+                                if (owner) {
+                                    const logRef = doc(collection(db, "click_logs"));
+                                    await setDoc(logRef, {
+                                        id: logRef.id,
+                                        owner: owner,
+                                        code: code,
+                                        day: today,
+                                        timeFormatted: timeStr,
+                                        source: source
+                                    });
+                                }
+                            } catch (e) {
+                                console.error("Click update error:", e);
+                            }
+                        }
+
+                        window.location.replace(parsed.href);
+                    } else {
+                        document.getElementById('status').innerText = "Destination URL not found.";
+                    }
+                } else {
+                    // Check Custom HTML Site in custom_sites collection
+                    const siteRef = doc(db, "custom_sites", code);
+                    const siteSnap = await getDoc(siteRef);
+
+                    if (siteSnap.exists()) {
+                        const siteData = siteSnap.data();
+                        const htmlContent = siteData.html || "";
+
+                        const today = getTodayIndiaDay();
+                        const ipLimitKey = `gx_site_${code}_${today}`;
+                        const currentIpClicks = parseInt(localStorage.getItem(ipLimitKey) || "0", 10);
+                        const isClickCountable = currentIpClicks < 2;
+
+                        if (isClickCountable) {
+                            localStorage.setItem(ipLimitKey, (currentIpClicks + 1).toString());
+
+                            const prevLastDay = (siteData.lastClickDay || "").trim();
+                            const isToday = (prevLastDay === today);
+                            const nextTodayClicks = isToday ? ((siteData.todayClicks || 0) + 1) : 1;
+
+                            try {
+                                await updateDoc(siteRef, {
+                                    clicks: increment(1),
+                                    todayClicks: nextTodayClicks,
+                                    lastClickDay: today,
+                                    [`dailyClicks.${today}`]: increment(1)
+                                });
+                            } catch (siteErr) {
+                                console.error("Site visit track error:", siteErr);
+                            }
+                        }
+
+                        // Check for Admin Ad Script Injection
+                        let finalHtml = htmlContent;
+                        try {
+                            const setSnap = await getDoc(doc(db, "settings", "global"));
+                            if (setSnap.exists()) {
+                                const setObj = setSnap.data();
+                                const adScript = setObj.adminAdScript || "";
+                                const adEnabled = setObj.adScriptEnabled !== false;
+
+                                // Auto-Inject Admin Ad Script if site is approved and ads enabled
+                                if (adEnabled && adScript && siteData.monetizationStatus === "Approved") {
+                                    if (finalHtml.includes("</body>")) {
+                                        finalHtml = finalHtml.replace("</body>", `${adScript}\n</body>`);
+                                    } else {
+                                        finalHtml += `\n${adScript}`;
+                                    }
+                                }
+                            }
+                        } catch (adErr) {
+                            console.error("Ad script inject error:", adErr);
+                        }
+
+                        // Render Custom Website HTML Directly
+                        document.open();
+                        document.write(finalHtml);
+                        document.close();
+                        return;
+                    } else {
+                        document.getElementById('status').innerText = "Short link or website not found.";
+                    }
+                }
+            } catch (err) {
+                console.error("Redirection error:", err);
+                document.getElementById('status').innerText = "Unable to open short link.";
+            }
+        }
+
+        window.onload = handleRedirection;
+    </script>
+</head>
+<body style="background: #0f172a; color: #f8fafc; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;">
+    <div style="text-align: center; padding: 20px;">
+        <h2 id="status">Processing request...</h2>
+        <p id="subtext" style="color: #94a3b8; font-size: 14px; margin-top: 8px;">Please wait a moment.</p>
+    </div>
+</body>
+</html>

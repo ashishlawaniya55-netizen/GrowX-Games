@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowX Influencers - Creator Portal</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                            950: '#2e1065',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        /* DYNAMIC THEME ENGINE */
+        body.theme-Default { background-color: #f8fafc; color: #0f172a; }
+        body.theme-Default .user-card { background-color: #ffffff; border-color: #f1f5f9; }
+        body.theme-Default .brand-btn { background-color: #7c3aed; color: #ffffff; }
+
+        body.theme-Gold { background-color: #120e00; color: #fff8dc; }
+        body.theme-Gold .user-card { background-color: #241c00; border-color: #423300; color: #fff8dc; }
+        body.theme-Gold .brand-btn { background: linear-gradient(135deg, #ffd700, #ffb300); color: #120e00; }
+
+        body.theme-Cyberpunk { background-color: #090514; color: #f5f3ff; }
+        body.theme-Cyberpunk .user-card { background-color: #170d2c; border-color: #3b1d6e; color: #f5f3ff; }
+        body.theme-Cyberpunk .brand-btn { background: linear-gradient(135deg, #d8b4fe, #ff2a85); color: #090514; }
+
+        body.theme-Emerald { background-color: #031b1e; color: #e0f2f1; }
+        body.theme-Emerald .user-card { background-color: #092a2f; border-color: #124d55; color: #e0f2f1; }
+        body.theme-Emerald .brand-btn { background: linear-gradient(135deg, #00f5d4, #00bfa5); color: #031b1e; }
+
+        body.theme-Amethyst { background-color: #110a29; color: #f3e8ff; }
+        body.theme-Amethyst .user-card { background-color: #1e1045; border-color: #3d2182; color: #f3e8ff; }
+        body.theme-Amethyst .brand-btn { background: linear-gradient(135deg, #a78bfa, #c084fc); color: #110a29; }
+
+        body.theme-Ruby { background-color: #1c0308; color: #ffe5ec; }
+        body.theme-Ruby .user-card { background-color: #330811; border-color: #591020; color: #ffe5ec; }
+        body.theme-Ruby .brand-btn { background: linear-gradient(135deg, #ff4d6d, #ff758f); color: #1c0308; }
+    </style>
+</head>
+<body id="body-root" class="theme-Default antialiased min-h-screen">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <div id="app" class="min-h-screen flex flex-col md:flex-row">
+
+        <!-- ========================================================= -->
+        <!-- 1. AUTHENTICATION (LOGIN & SIGN UP)                       -->
+        <!-- ========================================================= -->
+        <div id="login-screen" class="w-full min-h-screen flex items-center justify-center p-4 bg-slate-900 text-slate-100">
+            <div class="w-full max-w-md bg-white text-slate-900 rounded-3xl p-8 shadow-2xl border border-slate-100 relative overflow-hidden">
+
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-gradient-to-tr from-brand-700 to-brand-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand-500/30 text-2xl font-black">
+                        ⚡
+                    </div>
+                    <h1 class="text-2xl font-black text-slate-900">GrowX Influencers</h1>
+                    <p class="text-xs font-bold text-brand-600 uppercase tracking-widest mt-1">Creator Dashboard Portal</p>
+                </div>
+
+                <!-- Tab Switching: Sign In / Sign Up -->
+                <div class="flex bg-slate-100 p-1 rounded-2xl mb-6 text-xs font-extrabold">
+                    <button type="button" id="tab-btn-signin" onclick="switchAuthTab('signin')" class="flex-1 py-3 rounded-xl bg-brand-600 text-white shadow-sm transition">
+                        Sign In
+                    </button>
+                    <button type="button" id="tab-btn-signup" onclick="switchAuthTab('signup')" class="flex-1 py-3 rounded-xl text-slate-500 hover:text-slate-900 transition">
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- Google Quick Sign-In Button -->
+                <div class="mb-5">
+                    <button id="google-login-btn" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-900 font-extrabold py-3.5 px-4 rounded-2xl border border-slate-200 shadow-xs transition flex items-center justify-center gap-3 text-xs">
+                        <i class="fa-brands fa-google text-brand-600 text-base"></i>
+                        Sign In with Google
+                    </button>
+                </div>
+
+                <div class="relative flex py-2 items-center mb-5">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-[11px] font-extrabold text-slate-400 uppercase">Or Email</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <!-- FORM 1: USER SIGN IN -->
+                <form id="auth-form-signin" onsubmit="handleUserSignIn(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Email Address</label>
+                        <input type="email" id="signin-email" placeholder="yourname@gmail.com" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Password</label>
+                        <input type="password" id="signin-password" placeholder="••••••••" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" id="signin-submit-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-xs">
+                        <i class="fa-solid fa-right-to-bracket mr-1"></i> Sign In to Dashboard
+                    </button>
+                </form>
+
+                <!-- FORM 2: USER SIGN UP -->
+                <form id="auth-form-signup" onsubmit="handleUserSignUp(event)" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Full Name</label>
+                        <input type="text" id="signup-name" placeholder="Your Name" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Email Address</label>
+                        <input type="email" id="signup-email" placeholder="yourname@gmail.com" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Set Password</label>
+                        <input type="password" id="signup-password" placeholder="At least 6 characters" minlength="6" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" id="signup-submit-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-xs">
+                        <i class="fa-solid fa-user-plus mr-1"></i> Create Account
+                    </button>
+                </form>
+
+                <p id="login-error" class="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 p-3 rounded-xl text-center mt-4 hidden"></p>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 2. MAIN USER DASHBOARD INTERFACE                          -->
+        <!-- ========================================================= -->
+        <div id="dashboard-screen" class="hidden w-full min-h-screen flex flex-col md:flex-row">
+
+            <!-- Mobile Header Bar -->
+            <header class="md:hidden bg-white border-b border-purple-100 px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-xs">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 bg-brand-600 text-white rounded-xl flex items-center justify-center font-black text-sm shadow-xs">
+                        ⚡
+                    </div>
+                    <div>
+                        <span class="font-black text-slate-900 text-sm block leading-none">GrowX</span>
+                        <span class="text-[9px] font-bold text-brand-600 uppercase">Creator Portal</span>
+                    </div>
+                </div>
+                <button onclick="toggleMobileMenu()" class="p-2 bg-purple-50 text-brand-700 rounded-xl transition">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+            </header>
+
+            <!-- Sidebar Navigation -->
+            <aside id="sidebar" class="hidden md:flex flex-col w-full md:w-64 bg-white border-r border-purple-100 fixed md:sticky top-0 h-screen z-50 shadow-xs">
+
+                <div class="p-6 border-b border-purple-100 flex items-center gap-3">
+                    <div id="header-logo-box" class="w-10 h-10 bg-gradient-to-tr from-brand-700 to-brand-500 text-white rounded-2xl flex items-center justify-center shadow-md shadow-brand-500/20 font-black text-lg overflow-hidden flex-shrink-0">
+                        <span id="header-logo-initial">⚡</span>
+                        <img id="header-logo-img" class="w-full h-full object-cover hidden" alt="Logo">
+                    </div>
+                    <div>
+                        <h2 class="font-black text-slate-900 leading-none text-base">GrowX</h2>
+                        <span class="text-[10px] font-bold text-brand-600 uppercase">Creator Portal</span>
+                    </div>
+                </div>
+
+                <!-- User Profile Snippet Card -->
+                <div class="mx-4 mt-4 p-3 rounded-2xl bg-purple-50/70 border border-purple-100 flex items-center gap-3">
+                    <div id="sidebar-avatar-box" class="w-10 h-10 bg-brand-600 text-white rounded-xl flex items-center justify-center font-bold text-xs shadow-xs overflow-hidden flex-shrink-0">
+                        <span id="sidebar-avatar-initial">U</span>
+                        <img id="sidebar-avatar-img" class="w-full h-full object-cover hidden" alt="Avatar">
+                    </div>
+                    <div class="overflow-hidden">
+                        <p id="sidebar-user-name" class="text-xs font-extrabold text-slate-900 truncate">Influencer</p>
+                        <p id="sidebar-user-email" class="text-[10px] font-semibold text-slate-500 truncate">user@gmail.com</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu Items -->
+                <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto custom-scrollbar">
+                    <button onclick="switchTab('overview', this)" class="nav-btn active-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition bg-brand-600 text-white shadow-md shadow-brand-500/20">
+                        <i class="fa-solid fa-chart-pie w-4"></i> Overview
+                    </button>
+                    <button onclick="switchTab('links', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-link w-4"></i> Short Links
+                    </button>
+                    <button onclick="switchTab('wallet', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-wallet w-4"></i> Wallet & Payouts
+                    </button>
+                    <button onclick="switchTab('themes', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-crown w-4 text-amber-500"></i> Premium Themes
+                    </button>
+                    <button onclick="switchTab('profile', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-purple-50 hover:text-brand-700 transition">
+                        <i class="fa-solid fa-user-gear w-4"></i> Profile & Support
+                    </button>
+                </nav>
+
+                <!-- Logout -->
+                <div class="p-4 border-t border-purple-100">
+                    <button id="logout-btn" class="w-full flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold py-2.5 rounded-xl text-xs transition border border-rose-200">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 flex flex-col overflow-y-auto p-4 md:p-8 custom-scrollbar">
+
+                <!-- ========================================================= -->
+                <!-- TAB 1: OVERVIEW / DASHBOARD                               -->
+                <!-- ========================================================= -->
+                <div id="tab-overview" class="tab-content space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h1 id="welcome-header-title" class="text-2xl font-black text-slate-900">Welcome Back!</h1>
+                            <p class="text-xs font-semibold text-slate-500 mt-0.5">Track your short links, clicks & earnings</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-slate-500 uppercase">CPM Rate:</span>
+                            <span id="overview-cpm-badge" class="text-xs font-mono font-black bg-purple-100 text-brand-700 px-3.5 py-1.5 rounded-xl border border-purple-200">₹100 / 1k</span>
+                        </div>
+                    </div>
+
+                    <!-- Available Balance Card -->
+                    <div class="user-card bg-white border border-purple-100 p-6 rounded-3xl shadow-xs relative overflow-hidden">
+                        <div class="flex flex-col md:flex-row justify-between md:items-center gap-4">
+                            <div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">AVAILABLE WALLET BALANCE</span>
+                                <h2 id="overview-balance" class="text-3xl md:text-4xl font-black mt-1 text-emerald-600">₹0.00</h2>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="switchTab('wallet')" class="brand-btn px-5 py-2.5 rounded-xl text-xs font-extrabold shadow-md flex items-center gap-1.5">
+                                    <i class="fa-solid fa-wallet"></i> Request Payout
+                                </button>
+                                <button onclick="switchTab('themes')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-5 py-2.5 rounded-xl text-xs font-black shadow-md flex items-center gap-1.5">
+                                    <i class="fa-solid fa-crown"></i> Theme Store
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6 pt-4 border-t border-slate-100 text-xs">
+                            <div>
+                                <span class="text-slate-500 font-semibold block">Total Earnings:</span>
+                                <strong id="overview-total-earnings" class="font-black text-sm text-slate-900">₹0.00</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 font-semibold block">Pending Payouts:</span>
+                                <strong id="overview-pending-payouts" class="font-black text-sm text-amber-600">0</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 font-semibold block">Total Short Links:</span>
+                                <strong id="overview-total-links" class="font-black text-sm text-slate-900">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Cards Grid -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="user-card bg-white border border-purple-100 p-5 rounded-3xl shadow-xs">
+                            <span class="text-[11px] font-extrabold uppercase text-slate-500">Today Clicks</span>
+                            <h3 id="stat-today-clicks" class="text-2xl font-black text-brand-700 mt-2">0</h3>
+                            <span id="stat-today-earning" class="text-xs font-bold text-emerald-600 mt-1 block">₹0.00</span>
+                        </div>
+                        <div class="user-card bg-white border border-purple-100 p-5 rounded-3xl shadow-xs">
+                            <span class="text-[11px] font-extrabold uppercase text-slate-500">Yesterday Clicks</span>
+                            <h3 id="stat-yesterday-clicks" class="text-2xl font-black text-blue-600 mt-2">0</h3>
+                            <span id="stat-yesterday-earning" class="text-xs font-bold text-emerald-600 mt-1 block">₹0.00</span>
+                        </div>
+                        <div class="user-card bg-white border border-purple-100 p-5 rounded-3xl shadow-xs">
+                            <span class="text-[11px] font-extrabold uppercase text-slate-500">Month Clicks</span>
+                            <h3 id="stat-month-clicks" class="text-2xl font-black text-indigo-600 mt-2">0</h3>
+                            <span id="stat-month-earning" class="text-xs font-bold text-emerald-600 mt-1 block">₹0.00</span>
+                        </div>
+                        <div class="user-card bg-white border border-purple-100 p-5 rounded-3xl shadow-xs">
+                            <span class="text-[11px] font-extrabold uppercase text-slate-500">Total Clicks</span>
+                            <h3 id="stat-total-clicks" class="text-2xl font-black text-emerald-600 mt-2">0</h3>
+                            <span id="stat-total-earning-card" class="text-xs font-bold text-emerald-600 mt-1 block">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Traffic Sources Card -->
+                    <div class="user-card bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-share-nodes text-brand-600"></i> Click Traffic Sources Breakdown
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-bold">
+                            <div class="p-3 bg-pink-50 border border-pink-100 text-pink-700 rounded-2xl">
+                                <span>Instagram</span>
+                                <h4 id="src-cnt-insta" class="text-lg font-black mt-1">0 clicks</h4>
+                            </div>
+                            <div class="p-3 bg-rose-50 border border-rose-100 text-rose-700 rounded-2xl">
+                                <span>YouTube</span>
+                                <h4 id="src-cnt-yt" class="text-lg font-black mt-1">0 clicks</h4>
+                            </div>
+                            <div class="p-3 bg-blue-50 border border-blue-100 text-blue-700 rounded-2xl">
+                                <span>Facebook</span>
+                                <h4 id="src-cnt-fb" class="text-lg font-black mt-1">0 clicks</h4>
+                            </div>
+                            <div class="p-3 bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-2xl">
+                                <span>Direct</span>
+                                <h4 id="src-cnt-direct" class="text-lg font-black mt-1">0 clicks</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top 50 Influencers Leaderboard Card -->
+                    <div class="user-card bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-amber-500"></i> 🏆 Top 50 Monthly Influencers Leaderboard
+                            </h3>
+                            <span class="text-xs font-extrabold text-brand-600 bg-purple-50 px-3 py-1 rounded-full border border-purple-100 self-start sm:self-auto">
+                                Live Rankings
+                            </span>
+                        </div>
+
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[500px]">
+                                <thead>
+                                    <tr class="border-b border-slate-100 text-xs uppercase font-extrabold text-slate-400">
+                                        <th class="p-3">Rank</th>
+                                        <th class="p-3">Influencer</th>
+                                        <th class="p-3 text-right">Month Clicks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="user-leaderboard-body" class="divide-y divide-slate-100 text-xs font-bold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Date-wise History Table -->
+                    <div class="user-card bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-slate-900 text-base">Date-wise Clicks & Earnings History</h3>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-100 text-xs uppercase font-extrabold text-slate-400">
+                                        <th class="p-3">Date</th>
+                                        <th class="p-3 text-center">Clicks</th>
+                                        <th class="p-3 text-right">Earnings</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overview-daily-table" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 2: SHORT LINKS MANAGEMENT                             -->
+                <!-- ========================================================= -->
+                <div id="tab-links" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900">Short Links Manager</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">Create custom short links, copy URLs and monitor traffic</p>
+                    </div>
+
+                    <!-- Create Link Form -->
+                    <div class="user-card bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4 max-w-xl">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-brand-700">
+                            <i class="fa-solid fa-plus-circle mr-1"></i> Create Short Link
+                        </h3>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">Custom Short Code (Optional)</label>
+                            <input type="text" id="user-link-code-input" placeholder="e.g. myname2025" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <span class="text-[10px] text-slate-400 font-semibold mt-1 block">Redirects to: https://growxgames.com</span>
+                        </div>
+                        <button onclick="createUserShortLink()" class="brand-btn px-6 py-3 rounded-xl text-xs font-extrabold shadow-md">
+                            <i class="fa-solid fa-bolt mr-1"></i> Create Link
+                        </button>
+                    </div>
+
+                    <!-- Links List -->
+                    <div id="user-links-container" class="space-y-4"></div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 3: WALLET & WITHDRAWALS                               -->
+                <!-- ========================================================= -->
+                <div id="tab-wallet" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900">Wallet & Payouts</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">Request payout withdrawals directly to your UPI account</p>
+                    </div>
+
+                    <!-- Request Withdrawal Form -->
+                    <div class="user-card bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4 max-w-xl">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-emerald-600">
+                            <i class="fa-solid fa-hand-holding-dollar mr-1"></i> Request Payout Withdrawal
+                        </h3>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">Requested Amount (₹)</label>
+                            <input type="number" id="withdrawal-amount-input" placeholder="e.g. 1000" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <span id="withdrawal-min-limit-text" class="text-[10px] text-slate-400 font-semibold mt-1 block">Minimum withdrawal amount: ₹1,000</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">UPI Holder Name</label>
+                                <input type="text" id="withdrawal-upi-name" placeholder="Your Name" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">UPI ID</label>
+                                <input type="text" id="withdrawal-upi-id" placeholder="paytm@paytm" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+                        <button onclick="requestUserWithdrawal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-xl text-xs transition shadow-md w-full">
+                            Submit Withdrawal Request
+                        </button>
+                        <div class="p-3 bg-purple-50 rounded-2xl border border-purple-100 text-center">
+                            <span class="text-[11px] font-extrabold text-brand-900">⏱️ Payment processing time: Within 72 Hours</span>
+                        </div>
+                    </div>
+
+                    <!-- Withdrawal Payout History Table -->
+                    <div class="user-card bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4">
+                        <h3 class="font-extrabold text-slate-900 text-base">Withdrawal Payout History</h3>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[650px]">
+                                <thead>
+                                    <tr class="border-b border-slate-100 text-xs uppercase font-extrabold text-slate-400">
+                                        <th class="p-3">Request ID & Date</th>
+                                        <th class="p-3">Amount</th>
+                                        <th class="p-3">UPI ID</th>
+                                        <th class="p-3">Status</th>
+                                        <th class="p-3 text-right">Txn Ref</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="user-withdrawals-table" class="divide-y divide-slate-100 text-xs font-semibold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 4: 👑 PREMIUM THEMES STORE                            -->
+                <!-- ========================================================= -->
+                <div id="tab-themes" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900">👑 Premium Themes Store</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">Unlock luxury themes using your Wallet Balance! Price is automatically deducted.</p>
+                    </div>
+
+                    <div id="themes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- TAB 5: PROFILE & SUPPORT                                  -->
+                <!-- ========================================================= -->
+                <div id="tab-profile" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-900">Profile & Support</h1>
+                        <p class="text-xs font-semibold text-slate-500 mt-0.5">Update personal details and contact WhatsApp support</p>
+                    </div>
+
+                    <!-- Profile Photo Avatar Card -->
+                    <div class="user-card bg-white border border-purple-100 p-6 rounded-3xl shadow-xs flex items-center gap-4 max-w-xl">
+                        <div id="profile-avatar-container" class="w-16 h-16 rounded-full bg-brand-600 text-white flex items-center justify-center font-black text-xl shadow-md overflow-hidden flex-shrink-0">
+                            <span id="profile-avatar-initial">U</span>
+                            <img id="profile-avatar-img" class="w-full h-full object-cover hidden" alt="Avatar">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="brand-btn px-4 py-2 rounded-xl text-xs font-extrabold shadow-md cursor-pointer inline-block">
+                                <i class="fa-solid fa-camera mr-1"></i> Choose Profile Photo
+                                <input type="file" id="profile-file-input" accept="image/*" class="hidden" onchange="handleProfilePhotoSelected(event)">
+                            </label>
+                            <button id="profile-photo-remove-btn" onclick="removeProfilePhoto()" class="text-xs font-bold text-rose-600 hover:underline block hidden">
+                                Remove Photo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Profile Form -->
+                    <div class="user-card bg-white border border-purple-100 p-6 rounded-3xl shadow-xs space-y-4 max-w-xl">
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">Full Name</label>
+                            <input type="text" id="profile-name-input" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">Phone Number</label>
+                            <input type="text" id="profile-phone-input" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">UPI Holder Name</label>
+                            <input type="text" id="profile-upiname-input" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase mb-1 text-slate-600">UPI ID</label>
+                            <input type="text" id="profile-upiid-input" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <button onclick="saveUserProfile()" class="brand-btn px-6 py-3 rounded-xl text-xs font-extrabold shadow-md">
+                            Save Profile
+                        </button>
+                    </div>
+
+                    <!-- Support Button -->
+                    <div class="max-w-xl">
+                        <button onclick="openWhatsAppSupport()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-xs">
+                            <i class="fa-brands fa-whatsapp text-base"></i> Chat on WhatsApp Support
+                        </button>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT & FIREBASE USER ENGINE                         -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import {
+            getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider,
+            signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, getDoc
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyClnyqnHOdEFt1q-bfHJ5ns1y6TQn2bnQo",
+            authDomain: "growx-influncers.firebaseapp.com",
+            projectId: "growx-influncers",
+            storageBucket: "growx-influncers.firebasestorage.app",
+            messagingSenderId: "52296296811",
+            appId: "1:52296296811:web:default"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const DEFAULT_TARGET_URL = "https://growxgames.com";
+        const THEME_PRICES = { "Gold": 99, "Cyberpunk": 79, "Emerald": 59, "Amethyst": 49, "Ruby": 39 };
+
+        const THEMES_LIST = [
+            { id: "Gold", name: "👑 Royalty Gold Theme", price: 99, desc: "Metallic Gold luxury theme", bgClass: "bg-amber-500" },
+            { id: "Cyberpunk", name: "🖤 Midnight Cyberpunk Theme", price: 79, desc: "Dark Neon Cyberpunk theme", bgClass: "bg-purple-600" },
+            { id: "Emerald", name: "💙 Emerald Ocean Theme", price: 59, desc: "Vibrant Cyan Emerald theme", bgClass: "bg-teal-500" },
+            { id: "Amethyst", name: "💜 Violet Amethyst Theme", price: 49, desc: "Royal Purple Amethyst theme", bgClass: "bg-indigo-600" },
+            { id: "Ruby", name: "❤️ Ruby Rose Theme", price: 39, desc: "Sunset Ruby Crimson theme", bgClass: "bg-rose-600" }
+        ];
+
+        // Global User State
+        let currentUserDoc = null;
+        let userLinks = [];
+        let userWithdrawals = [];
+        let globalSettings = { minWithdrawal: 1000, whatsapp: "918477092254", defaultCpm: 100 };
+        let currentPhotoDataUrl = "";
+
+        // Toast Helper
+        window.showToast = (msg, type = "success") => {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colorClass = type === "error" ? "bg-rose-600 text-white" : "bg-slate-900 text-white border border-brand-500/30";
+            toast.className = `p-4 rounded-2xl shadow-xl text-xs font-bold transition-all transform translate-y-2 pointer-events-auto flex items-center justify-between ${colorClass}`;
+            toast.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="ml-3 text-xs opacity-80">✕</button>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 4000);
+        };
+
+        window.toggleMobileMenu = () => {
+            document.getElementById('sidebar').classList.toggle('hidden');
+        };
+
+        window.switchTab = (tabId, btn) => {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('bg-brand-600', 'text-white', 'shadow-md');
+                b.classList.add('text-slate-600', 'hover:bg-purple-50', 'hover:text-brand-700');
+            });
+            if (btn) {
+                btn.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+                btn.classList.remove('text-slate-600', 'hover:bg-purple-50');
+            }
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('hidden');
+            }
+        };
+
+        window.switchAuthTab = (type) => {
+            if (type === 'signin') {
+                document.getElementById('auth-form-signin').classList.remove('hidden');
+                document.getElementById('auth-form-signup').classList.add('hidden');
+                document.getElementById('tab-btn-signin').className = "flex-1 py-3 rounded-xl bg-brand-600 text-white shadow-sm transition";
+                document.getElementById('tab-btn-signup').className = "flex-1 py-3 rounded-xl text-slate-500 hover:text-slate-900 transition";
+            } else {
+                document.getElementById('auth-form-signin').classList.add('hidden');
+                document.getElementById('auth-form-signup').classList.remove('hidden');
+                document.getElementById('tab-btn-signup').className = "flex-1 py-3 rounded-xl bg-brand-600 text-white shadow-sm transition";
+                document.getElementById('tab-btn-signin').className = "flex-1 py-3 rounded-xl text-slate-500 hover:text-slate-900 transition";
+            }
+        };
+
+        function getTodayIndiaDay() {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(new Date());
+            const get = (type) => parts.find(p => p.type === type)?.value || '';
+            return `${get('year')}-${get('month')}-${get('day')}`;
+        }
+
+        function getYesterdayIndiaDay() {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(d);
+            const get = (type) => parts.find(p => p.type === type)?.value || '';
+            return `${get('year')}-${get('month')}-${get('day')}`;
+        }
+
+        function applyActiveTheme(themeName) {
+            const body = document.getElementById('body-root');
+            body.className = `theme-${themeName || 'Default'} antialiased min-h-screen`;
+        }
+
+        // Catch redirect login result
+        getRedirectResult(auth).catch(e => {
+            console.error("Redirect Auth Error:", e);
+            const errEl = document.getElementById('login-error');
+            if (errEl) {
+                errEl.innerText = "Redirect login error: " + e.message;
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        // =========================================================
+        // AUTHENTICATION HANDLERS
+        // =========================================================
+        document.getElementById('google-login-btn').onclick = async () => {
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            const btn = document.getElementById('google-login-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin mr-1"></i> Signing in...`;
+
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const result = await signInWithPopup(auth, provider);
+                await getOrCreateUserDoc(result.user);
+            } catch (e) {
+                console.error("Google login error:", e);
+                if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-user') {
+                    errEl.innerText = "Popup closed. Redirecting to Google Login...";
+                    errEl.classList.remove('hidden');
+                    try {
+                        const provider = new GoogleAuthProvider();
+                        await signInWithRedirect(auth, provider);
+                    } catch (redErr) {
+                        errEl.innerText = "Redirect Error: " + redErr.message;
+                    }
+                } else {
+                    errEl.innerText = "Sign-in Error (" + (e.code || "error") + "): " + e.message;
+                    errEl.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-brands fa-google text-brand-600 text-base"></i> Sign In with Google`;
+            }
+        };
+
+        window.handleUserSignIn = async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            const email = document.getElementById('signin-email').value.trim();
+            const password = document.getElementById('signin-password').value.trim();
+
+            const btn = document.getElementById('signin-submit-btn');
+            btn.disabled = true;
+            btn.innerText = "Verifying Credentials...";
+
+            try {
+                const res = await signInWithEmailAndPassword(auth, email, password);
+                await updateDoc(doc(db, "users", res.user.uid), { pass: password }).catch(() => {});
+                await getOrCreateUserDoc(res.user);
+            } catch (err) {
+                errEl.innerText = "Login failed: " + err.message;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-right-to-bracket mr-1"></i> Sign In to Dashboard`;
+            }
+        };
+
+        window.handleUserSignUp = async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+
+            if (!email || !password) {
+                errEl.innerText = "Please fill in email and password.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (password.length < 6) {
+                errEl.innerText = "Password must be at least 6 characters long.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const btn = document.getElementById('signup-submit-btn');
+            btn.disabled = true;
+            btn.innerText = "Creating Account...";
+
+            try {
+                const res = await createUserWithEmailAndPassword(auth, email, password);
+                const user = res.user;
+                await setDoc(doc(db, "users", user.uid), {
+                    id: user.uid,
+                    email: email,
+                    name: name || email.split('@')[0] || "Influencer",
+                    pass: password,
+                    role: "user",
+                    disabled: false,
+                    cpm: 100.0,
+                    activeTheme: "Default",
+                    purchasedThemes: ["Default"],
+                    created: new Date().toISOString()
+                }, { merge: true });
+
+                await getOrCreateUserDoc(user, name);
+                showToast("Account created successfully!");
+            } catch (err) {
+                console.error("Sign up error:", err);
+                let friendlyMsg = err.message;
+                if (err.code === 'auth/email-already-in-use') {
+                    friendlyMsg = "This email is already registered! Please click 'Sign In' above.";
+                } else if (err.code === 'auth/weak-password') {
+                    friendlyMsg = "Password is too weak. Please use at least 6 characters.";
+                } else if (err.code === 'auth/invalid-email') {
+                    friendlyMsg = "Invalid email format. Please check your email address.";
+                }
+                errEl.innerText = friendlyMsg;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-user-plus mr-1"></i> Create Account`;
+            }
+        };
+
+        async function getOrCreateUserDoc(user, fallbackName = "") {
+            const userRef = doc(db, "users", user.uid);
+            const snap = await getDoc(userRef);
+            if (!snap.exists()) {
+                await setDoc(userRef, {
+                    id: user.uid,
+                    email: user.email || "",
+                    name: fallbackName || user.displayName || user.email?.split('@')[0] || "Influencer",
+                    role: "user",
+                    disabled: false,
+                    cpm: 100.0,
+                    activeTheme: "Default",
+                    purchasedThemes: ["Default"],
+                    created: new Date().toISOString()
+                }, { merge: true });
+            }
+        }
+
+        document.getElementById('logout-btn').onclick = async () => {
+            await signOut(auth);
+            showToast("Signed out safely.");
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard-screen').classList.remove('hidden');
+                initUserRealtime(user.uid);
+            } else {
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('dashboard-screen').classList.add('hidden');
+            }
+        });
+
+        // =========================================================
+        // REALTIME FIRESTORE USER ENGINE
+        // =========================================================
+        function initUserRealtime(uid) {
+            // 1. Observe User Doc
+            onSnapshot(doc(db, "users", uid), (snap) => {
+                if (snap.exists()) {
+                    currentUserDoc = { id: snap.id, ...snap.data() };
+                    if (currentUserDoc.disabled) {
+                        signOut(auth);
+                        showToast("Your account has been suspended.", "error");
+                        return;
+                    }
+
+                    document.getElementById('sidebar-user-name').innerText = currentUserDoc.name || "Influencer";
+                    document.getElementById('sidebar-user-email').innerText = currentUserDoc.email || "";
+                    document.getElementById('welcome-header-title').innerText = `Welcome, ${currentUserDoc.name || 'Influencer'}!`;
+
+                    // Pre-fill Profile & Withdrawal inputs
+                    document.getElementById('profile-name-input').value = currentUserDoc.name || "";
+                    document.getElementById('profile-phone-input').value = currentUserDoc.phone || "";
+                    document.getElementById('profile-upiname-input').value = currentUserDoc.upiName || "";
+                    document.getElementById('profile-upiid-input').value = currentUserDoc.upiId || "";
+
+                    currentPhotoDataUrl = currentUserDoc.photoUrl || "";
+                    updateAvatarUI(currentPhotoDataUrl, currentUserDoc.name || "U");
+
+                    document.getElementById('withdrawal-upi-name').value = currentUserDoc.upiName || currentUserDoc.name || "";
+                    document.getElementById('withdrawal-upi-id').value = currentUserDoc.upiId || "";
+
+                    // Apply Active Theme
+                    applyActiveTheme(currentUserDoc.activeTheme || "Default");
+
+                    renderOverview();
+                    renderThemesStore();
+                }
+            });
+
+            // 2. Observe User Short Links
+            onSnapshot(query(collection(db, "links"), where("owner", "==", uid)), (snapshot) => {
+                userLinks = snapshot.docs.map(d => ({ id: d.id, code: d.id, ...d.data() }));
+                renderUserLinks();
+                renderOverview();
+            });
+
+            // 3. Observe User Withdrawals
+            onSnapshot(query(collection(db, "withdrawals"), where("owner", "==", uid)), (snapshot) => {
+                userWithdrawals = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderUserWithdrawals();
+                renderOverview();
+            });
+
+            // 4. Observe Global Settings in Realtime
+            onSnapshot(doc(db, "settings", "global"), (snap) => {
+                if (snap.exists()) {
+                    globalSettings = snap.data();
+                    const isUsd = (globalSettings.currencyMode === "USD");
+                    const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+
+                    const minW = globalSettings.minWithdrawal || 1000;
+                    const minWUsd = minW / usdRate;
+
+                    const minTextEl = document.getElementById('withdrawal-min-limit-text');
+                    if (minTextEl) {
+                        minTextEl.innerText = isUsd ? `Minimum withdrawal limit: $${minWUsd.toFixed(2)} USD (₹${minW.toLocaleString()})` : `Minimum withdrawal limit: ₹${minW.toLocaleString()}`;
+                    }
+
+                    const inputAmtEl = document.getElementById('withdrawal-amount-input');
+                    if (inputAmtEl) {
+                        inputAmtEl.placeholder = isUsd ? `e.g. ${minWUsd.toFixed(2)}` : `e.g. ${minW}`;
+                    }
+
+                    // INSTANT REALTIME RE-RENDER WHEN ADMIN CHANGES CURRENCY MODE OR CPM
+                    renderOverview();
+                    renderUserWithdrawals();
+                    if (typeof renderUserLinks === 'function') renderUserLinks();
+                }
+            });
+        }
+
+        // =========================================================
+        // RENDERING & CALCULATIONS
+        // =========================================================
+        function formatUsdMoney(val) {
+            if (!val || val === 0) return "$0.00 USDT";
+            if (val >= 1.0) {
+                return `$${val.toFixed(2)} USDT`;
+            } else if (val >= 0.01) {
+                return `$${val.toFixed(3)} USDT`;
+            } else {
+                return `$${val.toFixed(4)} USDT`;
+            }
+        }
+
+        function renderOverview() {
+            if (!currentUserDoc) return;
+
+            const cpm = Number(currentUserDoc.cpm) || Number(globalSettings.defaultCpm) || 100;
+            const accEarning = Number(currentUserDoc.accumulatedEarning) || 0;
+            const baseClicks = Number(currentUserDoc.baseClicks) || 0;
+            const today = getTodayIndiaDay();
+            const yesterday = getYesterdayIndiaDay();
+            const currentMonth = today.substring(0, 7);
+
+            document.getElementById('overview-cpm-badge').innerText = `₹${cpm} / 1k`;
+
+            let totalClicks = 0;
+            let todayClicks = 0;
+            let yesterdayClicks = 0;
+            let monthClicks = 0;
+
+            const dayClicksMap = {};
+            const sourceMap = { "Instagram": 0, "YouTube": 0, "Facebook": 0, "Direct": 0 };
+
+            userLinks.forEach(l => {
+                const lClicks = Number(l.clicks) || 0;
+                totalClicks += lClicks;
+
+                if (l.dailyClicks) {
+                    Object.entries(l.dailyClicks).forEach(([day, count]) => {
+                        const cnt = Number(count) || 0;
+                        dayClicksMap[day] = (dayClicksMap[day] || 0) + cnt;
+                        if (day === today) todayClicks += cnt;
+                        if (day === yesterday) yesterdayClicks += cnt;
+                        if (day.startsWith(currentMonth)) monthClicks += cnt;
+                    });
+                }
+
+                if (l.sources) {
+                    Object.entries(l.sources).forEach(([src, count]) => {
+                        const cnt = Number(count) || 0;
+                        const srcLower = src.toLowerCase();
+                        if (srcLower.includes('insta')) sourceMap["Instagram"] += cnt;
+                        else if (srcLower.includes('yt') || srcLower.includes('tube')) sourceMap["YouTube"] += cnt;
+                        else if (srcLower.includes('fb') || srcLower.includes('face')) sourceMap["Facebook"] += cnt;
+                        else sourceMap["Direct"] += cnt;
+                    });
+                }
+            });
+
+            // Calculate Earnings
+            const clicksSinceBase = Math.max(0, totalClicks - baseClicks);
+            const totalEarnings = accEarning + (clicksSinceBase * cpm / 1000.0);
+            const todayEarnings = (todayClicks * cpm) / 1000.0;
+            const yesterdayEarnings = (yesterdayClicks * cpm) / 1000.0;
+            const monthEarnings = (monthClicks * cpm) / 1000.0;
+
+            // Calculate Reserved Withdrawals & Theme Spend
+            const reserved = userWithdrawals.filter(w => w.status !== "Rejected").reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+            const purchased = currentUserDoc.purchasedThemes || ["Default"];
+            const themeSpend = purchased.reduce((sum, t) => sum + (THEME_PRICES[t] || 0), 0);
+
+            const balance = Math.max(0, totalEarnings - reserved - themeSpend);
+            const pendingCount = userWithdrawals.filter(w => w.status === "Pending").length;
+
+            const isUsd = (globalSettings.currencyMode === "USD");
+            const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+
+            const cpmInr = Number(currentUserDoc.cpm) || Number(globalSettings.defaultCpm) || 100;
+            const cpmDisplay = isUsd ? `$${(cpmInr / usdRate).toFixed(2)} USD / 1k` : `₹${cpmInr} / 1k`;
+            const cpmBadgeEl = document.getElementById('overview-cpm-badge');
+            if (cpmBadgeEl) cpmBadgeEl.innerText = cpmDisplay;
+
+            const balanceDisplay = isUsd ? formatUsdMoney(balance / usdRate) : `₹${balance.toFixed(2)}`;
+            const totalEarnDisplay = isUsd ? formatUsdMoney(totalEarnings / usdRate) : `₹${totalEarnings.toFixed(2)}`;
+            const todayEarnDisplay = isUsd ? formatUsdMoney(todayEarnings / usdRate) : `₹${todayEarnings.toFixed(2)}`;
+            const yestEarnDisplay = isUsd ? formatUsdMoney(yesterdayEarnings / usdRate) : `₹${yesterdayEarnings.toFixed(2)}`;
+            const monthEarnDisplay = isUsd ? formatUsdMoney(monthEarnings / usdRate) : `₹${monthEarnings.toFixed(2)}`;
+
+            document.getElementById('overview-balance').innerText = balanceDisplay;
+            document.getElementById('overview-total-earnings').innerText = totalEarnDisplay;
+            document.getElementById('overview-pending-payouts').innerText = pendingCount;
+            document.getElementById('overview-total-links').innerText = userLinks.length;
+
+            document.getElementById('stat-today-clicks').innerText = todayClicks.toLocaleString();
+            document.getElementById('stat-today-earning').innerText = todayEarnDisplay;
+
+            document.getElementById('stat-yesterday-clicks').innerText = yesterdayClicks.toLocaleString();
+            document.getElementById('stat-yesterday-earning').innerText = yestEarnDisplay;
+
+            document.getElementById('stat-month-clicks').innerText = monthClicks.toLocaleString();
+            document.getElementById('stat-month-earning').innerText = monthEarnDisplay;
+
+            document.getElementById('stat-total-clicks').innerText = totalClicks.toLocaleString();
+            document.getElementById('stat-total-earning-card').innerText = totalEarnDisplay;
+
+            // Sources
+            document.getElementById('src-cnt-insta').innerText = `${sourceMap["Instagram"].toLocaleString()} clicks`;
+            document.getElementById('src-cnt-yt').innerText = `${sourceMap["YouTube"].toLocaleString()} clicks`;
+            document.getElementById('src-cnt-fb').innerText = `${sourceMap["Facebook"].toLocaleString()} clicks`;
+            document.getElementById('src-cnt-direct').innerText = `${sourceMap["Direct"].toLocaleString()} clicks`;
+
+            // Daily History Table
+            const sortedDays = Object.keys(dayClicksMap).sort().reverse();
+            let html = '';
+            if (sortedDays.length === 0) {
+                html = `<tr><td colspan="3" class="p-4 text-center opacity-60">No click history recorded yet.</td></tr>`;
+            } else {
+                sortedDays.forEach(d => {
+                    const clk = dayClicksMap[d];
+                    const ern = (clk * cpm) / 1000.0;
+                    html += `
+                        <tr class="border-b border-slate-100">
+                            <td class="p-3 font-mono text-slate-700">${d}</td>
+                            <td class="p-3 text-center font-bold text-brand-600">${clk.toLocaleString()}</td>
+                            <td class="p-3 text-right font-bold text-emerald-600">₹${ern.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+            }
+            document.getElementById('overview-daily-table').innerHTML = html;
+            renderUserLeaderboard();
+        }
+
+        function renderUserLeaderboard() {
+            const today = getTodayIndiaDay();
+            const currentMonth = today.substring(0, 7);
+            const currentUid = auth.currentUser ? auth.currentUser.uid : "";
+
+            onSnapshot(collection(db, "users"), (snapshot) => {
+                const userList = [];
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data() || {};
+                    userList.push({
+                        id: docSnap.id,
+                        name: data.name || data.email?.split('@')[0] || "Influencer",
+                        monthClicks: 0
+                    });
+                });
+
+                onSnapshot(collection(db, "links"), (linkSnap) => {
+                    const linkMonthMap = {};
+                    linkSnap.forEach(l => {
+                        const ld = l.data() || {};
+                        const owner = ld.owner;
+                        if (owner && ld.dailyClicks) {
+                            let linkMonthClicks = 0;
+                            Object.entries(ld.dailyClicks).forEach(([day, count]) => {
+                                if (day.startsWith(currentMonth)) {
+                                    linkMonthClicks += Number(count) || 0;
+                                }
+                            });
+                            linkMonthMap[owner] = (linkMonthMap[owner] || 0) + linkMonthClicks;
+                        }
+                    });
+
+                    userList.forEach(u => {
+                        u.monthClicks = linkMonthMap[u.id] || 0;
+                    });
+
+                    userList.sort((a, b) => b.monthClicks - a.monthClicks);
+                    const top50 = userList.slice(0, 50);
+
+                    let html = '';
+                    top50.forEach((u, idx) => {
+                        const rank = idx + 1;
+                        const isMe = (u.id === currentUid);
+
+                        const rankBadge = rank === 1 ? `<span class="text-base">🥇</span> <strong class="text-amber-500">#1</strong>`
+                            : rank === 2 ? `<span class="text-base">🥈</span> <strong class="text-slate-400">#2</strong>`
+                            : rank === 3 ? `<span class="text-base">🥉</span> <strong class="text-amber-700">#3</strong>`
+                            : `<strong class="text-slate-500">#${rank}</strong>`;
+
+                        const youBadge = isMe ? `<span class="ml-1.5 bg-brand-600 text-white font-black text-[10px] px-2 py-0.5 rounded-full shadow-xs">YOU 👤</span>` : '';
+                        const rowStyle = isMe ? `bg-purple-100/80 font-black border-l-4 border-brand-600` : `hover:bg-purple-50/40`;
+
+                        html += `
+                            <tr class="${rowStyle} transition">
+                                <td class="p-2.5">${rankBadge}</td>
+                                <td class="p-2.5">
+                                    <span class="font-extrabold text-slate-900">${u.name}</span>${youBadge}
+                                </td>
+                                <td class="p-2.5 text-right font-black text-brand-600">${u.monthClicks.toLocaleString()} Month Clicks</td>
+                            </tr>
+                        `;
+                    });
+
+                    const lbBody = document.getElementById('user-leaderboard-body');
+                    if (lbBody) lbBody.innerHTML = html || `<tr><td colspan="3" class="p-4 text-center text-slate-400 font-semibold">No month click activity recorded yet.</td></tr>`;
+                });
+            });
+        }
+
+        function renderUserLinks() {
+            let html = '';
+            const cpm = Number(currentUserDoc?.cpm) || Number(globalSettings.defaultCpm) || 100;
+            const isUsd = (globalSettings.currencyMode === "USD");
+            const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+
+            if (userLinks.length === 0) {
+                html = `<div class="user-card p-8 rounded-3xl text-center text-slate-400 font-semibold border">No short links created yet.</div>`;
+            } else {
+                userLinks.forEach(l => {
+                    const clicks = Number(l.clicks) || 0;
+                    const earning = (clicks * cpm) / 1000.0;
+                    const fullShortUrl = `https://growx-influncers.web.app/${l.code}`;
+                    const linkEarnDisplay = isUsd ? formatUsdMoney(earning / usdRate) : `₹${earning.toFixed(2)}`;
+
+                    const lSources = { "Instagram": 0, "YouTube": 0, "Facebook": 0, "Direct": 0 };
+                    if (l.sources) {
+                        Object.entries(l.sources).forEach(([src, count]) => {
+                            const c = Number(count) || 0;
+                            const srcLower = src.toLowerCase();
+                            if (srcLower.includes('insta')) lSources["Instagram"] += c;
+                            else if (srcLower.includes('yt') || srcLower.includes('tube')) lSources["YouTube"] += c;
+                            else if (srcLower.includes('fb') || srcLower.includes('face')) lSources["Facebook"] += c;
+                            else lSources["Direct"] += c;
+                        });
+                    }
+
+                    html += `
+                        <div class="user-card bg-white border border-purple-100 p-5 rounded-3xl shadow-xs space-y-3">
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-base font-black text-brand-700">${fullShortUrl}</span>
+                                        <button onclick="copyText('${fullShortUrl}')" class="text-[10px] bg-purple-100 text-brand-700 px-2 py-0.5 rounded-lg font-bold border border-purple-200">Copy</button>
+                                        <button onclick="shareText('${fullShortUrl}')" class="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-lg font-bold border border-indigo-200">Share</button>
+                                    </div>
+                                    <span class="text-xs text-slate-500 font-semibold block mt-0.5 truncate max-w-md">Target: ${l.url}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs font-bold block text-slate-700">Total: ${clicks.toLocaleString()} Clicks</span>
+                                    <span class="text-xs font-extrabold text-emerald-600">Earning: ${linkEarnDisplay}</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-1 text-[10px]">
+                                <span class="bg-pink-100 text-pink-700 px-2 py-0.5 rounded-lg font-bold border border-pink-200">Insta: ${lSources["Instagram"]}</span>
+                                <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-lg font-bold border border-rose-200">YT: ${lSources["YouTube"]}</span>
+                                <span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-lg font-bold border border-blue-200">FB: ${lSources["Facebook"]}</span>
+                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg font-bold border border-slate-200">Direct: ${lSources["Direct"]}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('user-links-container').innerHTML = html;
+        }
+
+        function renderUserWithdrawals() {
+            let html = '';
+            const isUsd = (globalSettings.currencyMode === "USD");
+            const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+
+            if (userWithdrawals.length === 0) {
+                html = `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-semibold">No withdrawal payout requests submitted yet.</td></tr>`;
+            } else {
+                userWithdrawals.forEach(w => {
+                    const isPaid = w.status === 'Completed' || w.status === 'Paid';
+                    const isRejected = w.status === 'Rejected';
+                    const amtInr = Number(w.amount || 0);
+                    const amtUsd = amtInr / usdRate;
+                    const amtDisplay = isUsd ? `$${amtUsd.toFixed(2)} USD (₹${amtInr.toFixed(2)})` : `₹${amtInr.toFixed(2)}`;
+
+                    html += `
+                        <tr class="border-b border-slate-100">
+                            <td class="p-3">
+                                <span class="font-bold text-slate-900">${w.date || 'N/A'}</span><br>
+                                <span class="text-[10px] text-slate-400 font-mono">ID: ${w.id}</span>
+                            </td>
+                            <td class="p-3 font-extrabold text-emerald-600">${amtDisplay}</td>
+                            <td class="p-3">
+                                <span class="font-bold text-slate-800">${w.upiId || 'N/A'}</span><br>
+                                <span class="text-[10px] text-slate-400">${w.upiName || ''}</span>
+                            </td>
+                            <td class="p-3">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${isPaid ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : isRejected ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">
+                                    ${w.status}
+                                </span>
+                            </td>
+                            <td class="p-3 text-right font-mono text-xs text-brand-700 font-bold">
+                                ${w.transactionId || 'Pending'}
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            const wTable = document.getElementById('user-withdrawals-table');
+            if (wTable) wTable.innerHTML = html;
+        }
+
+        function renderThemesStore() {
+            if (!currentUserDoc) return;
+            const purchased = currentUserDoc.purchasedThemes || ["Default"];
+            const active = currentUserDoc.activeTheme || "Default";
+            const isUsd = (globalSettings.currencyMode === "USD");
+            const usdRate = Number(globalSettings.usdToInrRate) || 86.5;
+
+            let html = '';
+            THEMES_LIST.forEach(t => {
+                const isPurchased = purchased.includes(t.id);
+                const isActive = active === t.id;
+                const priceDisplay = isUsd ? formatUsdMoney(t.price / usdRate) : `₹${t.price}`;
+
+                html += `
+                    <div class="user-card bg-white border border-purple-100 p-5 rounded-3xl shadow-xs flex justify-between items-center gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 ${t.bgClass} rounded-2xl flex items-center justify-center font-black text-white shadow-md">
+                                👑
+                            </div>
+                            <div>
+                                <h4 class="font-extrabold text-slate-900 text-sm">${t.name}</h4>
+                                <p class="text-xs font-semibold text-slate-500">${t.desc} • ${priceDisplay}</p>
+                            </div>
+                        </div>
+                        <div>
+                            ${isActive ? `
+                                <button disabled class="bg-brand-600 text-white font-black px-4 py-2 rounded-xl text-xs opacity-80 cursor-default">
+                                    Active
+                                </button>
+                            ` : isPurchased ? `
+                                <button onclick="buyOrApplyUserTheme('${t.id}', ${t.price})" class="brand-btn font-extrabold px-4 py-2 rounded-xl text-xs shadow-md">
+                                    Apply
+                                </button>
+                            ` : `
+                                <button onclick="buyOrApplyUserTheme('${t.id}', ${t.price})" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-md">
+                                    Buy (${priceDisplay})
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('themes-container').innerHTML = html;
+        }
+
+        // =========================================================
+        // USER ACTIONS
+        // =========================================================
+        window.copyText = (text) => {
+            navigator.clipboard.writeText(text);
+            showToast("Copied to clipboard!");
+        };
+
+        window.shareText = (text) => {
+            if (navigator.share) {
+                navigator.share({ title: 'Short Link', text: text });
+            } else {
+                window.copyText(text);
+            }
+        };
+
+        window.createUserShortLink = async () => {
+            if (!auth.currentUser) return;
+            const codeInput = document.getElementById('user-link-code-input');
+            const customCode = codeInput.value.trim();
+
+            let finalCode = customCode;
+            if (!finalCode) {
+                finalCode = Math.random().toString(36).substring(2, 8);
+            }
+
+            const snap = await getDoc(doc(db, "links", finalCode));
+            if (snap.exists()) return showToast(`Short code "${finalCode}" is already taken.`, "error");
+
+            await setDoc(doc(db, "links", finalCode), {
+                id: finalCode,
+                owner: auth.currentUser.uid,
+                code: finalCode,
+                url: DEFAULT_TARGET_URL,
+                clicks: 0,
+                todayClicks: 0,
+                earning: 0,
+                created: new Date().toISOString()
+            });
+
+            codeInput.value = "";
+            showToast(`Created short link: https://growx-influncers.web.app/${finalCode}`);
+        };
+
+        window.requestUserWithdrawal = async () => {
+            if (!auth.currentUser || !currentUserDoc) return;
+
+            const amountVal = parseFloat(document.getElementById('withdrawal-amount-input').value);
+            const upiName = document.getElementById('withdrawal-upi-name').value.trim() || currentUserDoc.name || "Influencer";
+            const upiId = document.getElementById('withdrawal-upi-id').value.trim() || currentUserDoc.upiId || "UPI Not Set";
+
+            const minW = globalSettings.minWithdrawal || 1000;
+            if (isNaN(amountVal) || amountVal < minW) {
+                return showToast(`Minimum withdrawal amount is ₹${minW.toLocaleString()}`, "error");
+            }
+
+            // Compute Balance
+            const cpm = Number(currentUserDoc.cpm) || Number(globalSettings.defaultCpm) || 100;
+            const accEarning = Number(currentUserDoc.accumulatedEarning) || 0;
+            const baseClicks = Number(currentUserDoc.baseClicks) || 0;
+            const totalClicks = userLinks.reduce((sum, l) => sum + (Number(l.clicks) || 0), 0);
+            const clicksSinceBase = Math.max(0, totalClicks - baseClicks);
+            const totalEarnings = accEarning + (clicksSinceBase * cpm / 1000.0);
+
+            const reserved = userWithdrawals.filter(w => w.status !== "Rejected").reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+            const purchased = currentUserDoc.purchasedThemes || ["Default"];
+            const themeSpend = purchased.reduce((sum, t) => sum + (THEME_PRICES[t] || 0), 0);
+            const currentBalance = Math.max(0, totalEarnings - reserved - themeSpend);
+
+            if (amountVal > currentBalance) {
+                return showToast(`Insufficient balance! Available: ₹${currentBalance.toFixed(2)}`, "error");
+            }
+
+            const wid = doc(collection(db, "withdrawals")).id;
+            const sdfDate = new Date().toISOString().replace('T', ' ').substring(0, 16);
+
+            await setDoc(doc(db, "withdrawals", wid), {
+                id: wid,
+                owner: auth.currentUser.uid,
+                amount: amountVal,
+                upiName: upiName,
+                upiId: upiId,
+                status: "Pending",
+                date: sdfDate
+            });
+
+            document.getElementById('withdrawal-amount-input').value = "";
+            showToast("Withdrawal request submitted successfully!");
+        };
+
+        window.buyOrApplyUserTheme = async (themeId, price) => {
+            if (!auth.currentUser || !currentUserDoc) return;
+
+            const purchased = currentUserDoc.purchasedThemes || ["Default"];
+            if (purchased.includes(themeId)) {
+                await updateDoc(doc(db, "users", auth.currentUser.uid), { activeTheme: themeId });
+                showToast(`Applied ${themeId} theme!`);
+                return;
+            }
+
+            // Balance Check
+            const cpm = Number(currentUserDoc.cpm) || Number(globalSettings.defaultCpm) || 100;
+            const accEarning = Number(currentUserDoc.accumulatedEarning) || 0;
+            const baseClicks = Number(currentUserDoc.baseClicks) || 0;
+            const totalClicks = userLinks.reduce((sum, l) => sum + (Number(l.clicks) || 0), 0);
+            const clicksSinceBase = Math.max(0, totalClicks - baseClicks);
+            const totalEarnings = accEarning + (clicksSinceBase * cpm / 1000.0);
+
+            const reserved = userWithdrawals.filter(w => w.status !== "Rejected").reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+            const themeSpend = purchased.reduce((sum, t) => sum + (THEME_PRICES[t] || 0), 0);
+            const currentBalance = Math.max(0, totalEarnings - reserved - themeSpend);
+
+            if (currentBalance < price) {
+                return showToast(`Insufficient balance! Available: ₹${currentBalance.toFixed(2)}. Needed: ₹${price}.`, "error");
+            }
+
+            const updatedPurchased = Array.from(new Set([...purchased, themeId]));
+            await updateDoc(doc(db, "users", auth.currentUser.uid), {
+                activeTheme: themeId,
+                purchasedThemes: updatedPurchased
+            });
+
+            showToast(`Purchased & applied ${themeId} Theme! ₹${price} deducted from balance.`);
+        };
+
+        window.handleProfilePhotoSelected = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                return showToast("Image size must be less than 2MB", "error");
+            }
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                currentPhotoDataUrl = event.target.result;
+                updateAvatarUI(currentPhotoDataUrl, document.getElementById('profile-name-input')?.value || "U");
+                showToast("Photo selected! Click Save Profile below.");
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.removeProfilePhoto = () => {
+            currentPhotoDataUrl = "";
+            updateAvatarUI("", document.getElementById('profile-name-input')?.value || "U");
+            showToast("Photo removed! Click Save Profile below.");
+        };
+
+        function updateAvatarUI(photoUrl, nameStr) {
+            const imgEl = document.getElementById('profile-avatar-img');
+            const initialEl = document.getElementById('profile-avatar-initial');
+            const removeBtn = document.getElementById('profile-photo-remove-btn');
+
+            const sidebarImgEl = document.getElementById('sidebar-avatar-img');
+            const sidebarInitialEl = document.getElementById('sidebar-avatar-initial');
+
+            const headerImgEl = document.getElementById('header-logo-img');
+            const headerInitialEl = document.getElementById('header-logo-initial');
+
+            if (photoUrl) {
+                if (imgEl) { imgEl.src = photoUrl; imgEl.classList.remove('hidden'); }
+                if (initialEl) initialEl.classList.add('hidden');
+                if (removeBtn) removeBtn.classList.remove('hidden');
+
+                if (sidebarImgEl) { sidebarImgEl.src = photoUrl; sidebarImgEl.classList.remove('hidden'); }
+                if (sidebarInitialEl) sidebarInitialEl.classList.add('hidden');
+
+                if (headerImgEl) { headerImgEl.src = photoUrl; headerImgEl.classList.remove('hidden'); }
+                if (headerInitialEl) headerInitialEl.classList.add('hidden');
+            } else {
+                if (imgEl) { imgEl.src = ""; imgEl.classList.add('hidden'); }
+                if (initialEl) { initialEl.innerText = (nameStr || "U").substring(0, 1).toUpperCase(); initialEl.classList.remove('hidden'); }
+                if (removeBtn) removeBtn.classList.add('hidden');
+
+                if (sidebarImgEl) { sidebarImgEl.src = ""; sidebarImgEl.classList.add('hidden'); }
+                if (sidebarInitialEl) { sidebarInitialEl.innerText = (nameStr || "U").substring(0, 1).toUpperCase(); sidebarInitialEl.classList.remove('hidden'); }
+
+                if (headerImgEl) { headerImgEl.src = ""; headerImgEl.classList.add('hidden'); }
+                if (headerInitialEl) { headerInitialEl.innerText = "⚡"; headerInitialEl.classList.remove('hidden'); }
+            }
+        }
+
+        window.saveUserProfile = async () => {
+            if (!auth.currentUser) return;
+            const name = document.getElementById('profile-name-input').value.trim();
+            const phone = document.getElementById('profile-phone-input').value.trim();
+            const upiName = document.getElementById('profile-upiname-input').value.trim();
+            const upiId = document.getElementById('profile-upiid-input').value.trim();
+
+            await updateDoc(doc(db, "users", auth.currentUser.uid), {
+                name: name,
+                phone: phone,
+                upiName: upiName,
+                upiId: upiId,
+                photoUrl: currentPhotoDataUrl
+            });
+
+            showToast("Profile & Photo updated successfully!");
+        };
+
+        window.openWhatsAppSupport = () => {
+            const num = globalSettings.whatsapp || "918477092254";
+            window.open(`https://wa.me/${num}?text=Hello%20GrowX%20Support,%20I%20need%20help.`, '_blank');
+        };
+    </script>
+</body>
+</html>
