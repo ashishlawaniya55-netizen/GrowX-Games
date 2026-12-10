@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ChatGPT — My AI Companion</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        chatgpt: {
+                            bg: '#F5F5F7',
+                            card: '#FFFFFF',
+                            text: '#111111',
+                            subtext: '#6E6E73',
+                            accent: '#2B62F6',
+                            border: '#E5E5EA',
+                            hover: '#E8E8ED',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap');
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F5F5F7;
+            color: #111111;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Dark Mode Override */
+        html.dark body {
+            background-color: #000000;
+            color: #F5F5F7;
+        }
+        html.dark .bg-chatgpt-card {
+            background-color: #1C1C1E !important;
+        }
+        html.dark .bg-chatgpt-bg {
+            background-color: #000000 !important;
+        }
+        html.dark .border-chatgpt-border {
+            border-color: #2C2C2E !important;
+        }
+        html.dark .text-chatgpt-text {
+            color: #FFFFFF !important;
+        }
+        html.dark .text-chatgpt-subtext {
+            color: #8E8E93 !important;
+        }
+
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D1D1D6;
+            border-radius: 4px;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3A3A3C;
+        }
+
+        /* Voice Mode Glowing Blue Orb Animations */
+        @keyframes orb-pulse-idle {
+            0% { transform: scale(1); box-shadow: 0 0 30px rgba(43, 98, 246, 0.4), inset 0 0 20px rgba(147, 197, 253, 0.5); }
+            50% { transform: scale(1.1); box-shadow: 0 0 55px rgba(59, 130, 246, 0.7), inset 0 0 35px rgba(99, 102, 241, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 0 30px rgba(43, 98, 246, 0.4), inset 0 0 20px rgba(147, 197, 253, 0.5); }
+        }
+
+        @keyframes orb-pulse-listening {
+            0% { transform: scale(1); box-shadow: 0 0 35px rgba(16, 185, 129, 0.6), inset 0 0 25px rgba(52, 211, 153, 0.6); }
+            50% { transform: scale(1.22); box-shadow: 0 0 70px rgba(16, 185, 129, 0.9), inset 0 0 45px rgba(52, 211, 153, 0.8); }
+            100% { transform: scale(1); box-shadow: 0 0 35px rgba(16, 185, 129, 0.6), inset 0 0 25px rgba(52, 211, 153, 0.6); }
+        }
+
+        @keyframes orb-pulse-speaking {
+            0% { transform: scale(1); box-shadow: 0 0 40px rgba(43, 98, 246, 0.7), inset 0 0 30px rgba(168, 85, 247, 0.6); }
+            50% { transform: scale(1.28); box-shadow: 0 0 80px rgba(99, 102, 241, 0.95), inset 0 0 50px rgba(236, 72, 153, 0.8); }
+            100% { transform: scale(1); box-shadow: 0 0 40px rgba(43, 98, 246, 0.7), inset 0 0 30px rgba(168, 85, 247, 0.6); }
+        }
+
+        .orb-idle {
+            animation: orb-pulse-idle 3s infinite ease-in-out;
+            background: radial-gradient(circle, #60A5FA 0%, #2B62F6 60%, #1D4ED8 100%);
+        }
+        .orb-listening {
+            animation: orb-pulse-listening 1.2s infinite ease-in-out;
+            background: radial-gradient(circle, #34D399 0%, #10B981 60%, #047857 100%);
+        }
+        .orb-speaking {
+            animation: orb-pulse-speaking 0.9s infinite ease-in-out;
+            background: radial-gradient(circle, #818CF8 0%, #6366F1 50%, #A855F7 100%);
+        }
+
+        /* Typing Dots Animation */
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1.1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen bg-chatgpt-bg text-chatgpt-text flex overflow-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- 1. SLIDE-OUT SIDEBAR DRAWER (Left Panel)                  -->
+    <!-- ========================================================= -->
+    <aside id="sidebar" class="w-[82%] sm:w-80 bg-[#FFFFFF] dark:bg-[#1C1C1E] border-r border-[#E5E5EA] dark:border-[#2C2C2E] flex flex-col h-[100dvh] transition-transform duration-300 z-30 fixed lg:relative -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none">
+        <!-- Sidebar Top Header -->
+        <div class="p-4 border-b border-[#E5E5EA] dark:border-[#2C2C2E] flex items-center justify-between">
+            <h2 class="font-black text-xl text-chatgpt-text tracking-tight">ChatGPT</h2>
+
+            <div class="flex items-center gap-2">
+                <!-- Search Chat History Button -->
+                <button onclick="toggleChatSearchInput()" class="w-8 h-8 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-chatgpt-text flex items-center justify-center text-xs transition hover:bg-[#E8E8ED]" title="Search Chats">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+                <button onclick="toggleSidebar()" class="lg:hidden w-8 h-8 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-chatgpt-text flex items-center justify-center text-xs">
+                    ✕
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Search Bar Input (Hidden by default) -->
+        <div id="chat-search-bar" class="px-3 pt-3 hidden">
+            <input type="text" id="chat-search-input" oninput="filterChatHistory(this.value)" placeholder="Search chat history..." class="w-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-chatgpt-text text-xs px-3.5 py-2 rounded-xl focus:outline-none border border-transparent focus:border-chatgpt-accent">
+        </div>
+
+        <!-- Quick Menu Options List -->
+        <div class="p-3 space-y-0.5 border-b border-[#E5E5EA] dark:border-[#2C2C2E] text-xs font-semibold text-chatgpt-text">
+            <div class="p-2.5 rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] cursor-pointer flex items-center gap-3 transition">
+                <i class="fa-regular fa-image text-slate-500 w-4 text-center"></i>
+                <span>Images</span>
+            </div>
+            <div class="p-2.5 rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] cursor-pointer flex items-center gap-3 transition">
+                <i class="fa-regular fa-folder-open text-slate-500 w-4 text-center"></i>
+                <span>Library</span>
+            </div>
+            <div class="p-2.5 rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] cursor-pointer flex items-center gap-3 transition">
+                <i class="fa-solid fa-sliders text-slate-500 w-4 text-center"></i>
+                <span>Customize AI</span>
+            </div>
+            <div class="p-2.5 rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] cursor-pointer flex items-center gap-3 transition">
+                <i class="fa-regular fa-compass text-slate-500 w-4 text-center"></i>
+                <span>Explore GPTs</span>
+            </div>
+        </div>
+
+        <!-- Scrollable Chat History List -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1" id="chat-history-list">
+            <!-- Dynamically populated -->
+        </div>
+
+        <!-- Sticky Bottom Bar inside Sidebar -->
+        <div class="p-3 border-t border-[#E5E5EA] dark:border-[#2C2C2E] bg-[#FFFFFF] dark:bg-[#1C1C1E] flex items-center justify-between gap-2">
+            <!-- New Chat Blue Pill Button -->
+            <button onclick="createNewChat()" class="flex-1 bg-[#2B62F6] hover:bg-[#1D4ED8] text-white font-extrabold py-2.5 px-4 rounded-full shadow-md transition flex items-center justify-center gap-2 text-xs">
+                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                <span>Chat</span>
+            </button>
+
+            <!-- Profile Avatar Button -> Opens Full-Screen Settings -->
+            <button onclick="openSettingsView()" class="w-10 h-10 rounded-full bg-[#10B981] text-white font-black text-xs flex items-center justify-center shadow-sm border-2 border-white dark:border-[#2C2C2E] flex-shrink-0" id="sidebar-profile-avatar">
+                AL
+            </button>
+        </div>
+    </aside>
+
+    <!-- Sidebar Dimmed Backdrop Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 hidden lg:hidden"></div>
+
+    <!-- ========================================================= -->
+    <!-- 2. MAIN CHAT SCREEN WORKSPACE                              -->
+    <!-- ========================================================= -->
+    <main class="flex-1 flex flex-col h-[100dvh] min-w-0 bg-[#FFFFFF] dark:bg-[#000000] relative">
+
+        <!-- Top Header Bar -->
+        <header class="bg-[#FFFFFF]/90 dark:bg-[#000000]/90 border-b border-[#E5E5EA] dark:border-[#2C2C2E] px-4 py-3 flex items-center justify-between sticky top-0 z-10 backdrop-blur-md">
+            <!-- Hamburger Menu Button -->
+            <button onclick="toggleSidebar()" class="w-9 h-9 rounded-full bg-[#F5F5F7] dark:bg-[#1C1C1E] text-chatgpt-text flex items-center justify-center text-xs transition hover:bg-[#E8E8ED]">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- Active Gemini Model Selector Dropdown -->
+            <div class="flex items-center gap-1">
+                <select id="header-model-select" onchange="changeActiveModel(this.value)" class="bg-[#F5F5F7] dark:bg-[#1C1C1E] text-chatgpt-text font-extrabold text-xs px-3 py-1.5 rounded-full border border-[#E5E5EA] dark:border-[#2C2C2E] focus:outline-none focus:ring-2 focus:ring-chatgpt-accent max-w-[190px] sm:max-w-[280px] truncate cursor-pointer">
+                    <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                    <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                    <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                    <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                </select>
+            </div>
+
+            <!-- Temporary Chat Dotted-Circle Icon Button -->
+            <button onclick="startTemporaryChat()" class="w-9 h-9 rounded-full bg-[#F5F5F7] dark:bg-[#1C1C1E] text-chatgpt-text flex items-center justify-center text-xs transition hover:bg-[#E8E8ED]" title="Temporary Chat (No History)">
+                <i class="fa-regular fa-circle-dot text-sm text-chatgpt-subtext"></i>
+            </button>
+        </header>
+
+        <!-- Main Chat Area -->
+        <div id="messages-container" class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-6 max-w-3xl w-full mx-auto">
+            <!-- Empty Chat Welcome & Suggestions -->
+            <div id="empty-state" class="my-auto py-12 text-center space-y-6">
+                <div class="w-16 h-16 bg-[#2B62F6] text-white rounded-full flex items-center justify-center mx-auto shadow-xl text-2xl font-black">
+                    ⚡
+                </div>
+                <div class="space-y-1.5 max-w-sm mx-auto">
+                    <h2 class="text-2xl font-extrabold text-chatgpt-text tracking-tight">Can I help with anything?</h2>
+                    <p class="text-xs text-chatgpt-subtext font-medium">Universal Gemini AI Studio Integration with Hands-Free Voice Mode.</p>
+                </div>
+
+                <!-- Suggestions Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left max-w-xl mx-auto pt-2">
+                    <button onclick="sendQuickPrompt('Write a responsive landing page HTML code with Tailwind CSS')" class="p-3.5 bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-2xl hover:bg-[#E8E8ED] transition text-xs">
+                        <span class="font-extrabold text-chatgpt-text block mb-0.5">💻 Responsive HTML Code</span>
+                        <span class="text-chatgpt-subtext">"Write a landing page code..."</span>
+                    </button>
+                    <button onclick="sendQuickPrompt('How can I optimize SEO and drive traffic to my website?')" class="p-3.5 bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-2xl hover:bg-[#E8E8ED] transition text-xs">
+                        <span class="font-extrabold text-chatgpt-text block mb-0.5">🚀 SEO & Traffic Growth</span>
+                        <span class="text-chatgpt-subtext">"How can I optimize website SEO..."</span>
+                    </button>
+                    <button onclick="sendQuickPrompt('Write a viral Instagram reel script for social media marketing')" class="p-3.5 bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-2xl hover:bg-[#E8E8ED] transition text-xs">
+                        <span class="font-extrabold text-chatgpt-text block mb-0.5">🎬 Viral Reel Script</span>
+                        <span class="text-chatgpt-subtext">"Write an Instagram reel script..."</span>
+                    </button>
+                    <button onclick="sendQuickPrompt('Explain quantum computing in simple everyday terms')" class="p-3.5 bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-2xl hover:bg-[#E8E8ED] transition text-xs">
+                        <span class="font-extrabold text-chatgpt-text block mb-0.5">💡 Complex Topics Simplified</span>
+                        <span class="text-chatgpt-subtext">"Explain quantum computing simply..."</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages List -->
+            <div id="messages-list" class="space-y-6"></div>
+        </div>
+
+        <!-- Bottom Input Bar -->
+        <div class="p-3 sm:p-4 bg-[#FFFFFF] dark:bg-[#000000] border-t border-[#E5E5EA] dark:border-[#2C2C2E] sticky bottom-0 z-10">
+            <div class="max-w-3xl w-full mx-auto bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-full p-1.5 shadow-sm flex items-center gap-1.5 relative">
+
+                <!-- Microphone Icon for Voice-to-Text -->
+                <button id="input-mic-btn" onclick="toggleInputSpeechToText()" title="Voice Typing" class="w-9 h-9 rounded-full bg-transparent text-chatgpt-subtext hover:text-chatgpt-text flex items-center justify-center text-sm transition flex-shrink-0">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+
+                <!-- Pill Text Input -->
+                <textarea id="chat-input" rows="1" placeholder="Ask anything..." class="flex-1 bg-transparent text-chatgpt-text placeholder-chatgpt-subtext text-xs sm:text-sm px-2 focus:outline-none resize-none custom-scrollbar leading-relaxed min-h-[36px] max-h-32 my-auto" onkeydown="handleChatInputKeyDown(event)"></textarea>
+
+                <!-- Send Button -->
+                <button id="send-msg-btn" onclick="sendMessage()" class="w-9 h-9 bg-[#111111] dark:bg-white text-white dark:text-black rounded-full flex items-center justify-center font-bold transition flex-shrink-0 shadow-sm">
+                    <i class="fa-solid fa-arrow-up text-xs"></i>
+                </button>
+
+                <!-- Prominent Circular Blue Voice Mode Button (Waveform Icon) -->
+                <button onclick="openVoiceModeOverlay()" title="Full Voice Mode" class="w-10 h-10 bg-[#2B62F6] hover:bg-[#1D4ED8] text-white rounded-full flex items-center justify-center transition flex-shrink-0 shadow-md shadow-blue-500/20 ml-1">
+                    <i class="fa-solid fa-waveform text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- 3. FULL-SCREEN SETTINGS VIEW PAGE (Grouped Cards)         -->
+    <!-- ========================================================= -->
+    <div id="settings-view" class="fixed inset-0 z-50 bg-[#F5F5F7] dark:bg-[#000000] text-chatgpt-text hidden flex-col overflow-y-auto custom-scrollbar select-none">
+        <!-- Top Header -->
+        <div class="p-4 border-b border-[#E5E5EA] dark:border-[#2C2C2E] bg-[#FFFFFF] dark:bg-[#1C1C1E] flex items-center justify-between sticky top-0 z-20 shadow-xs">
+            <!-- Circular White Back Arrow Button -->
+            <button onclick="closeSettingsView()" class="w-9 h-9 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-chatgpt-text flex items-center justify-center text-sm transition hover:bg-[#E8E8ED]">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+            <!-- Bold Centered Title -->
+            <h2 class="font-extrabold text-base text-chatgpt-text">Settings</h2>
+
+            <!-- Circular White Info Button -->
+            <button onclick="showToast('ChatGPT Mobile Light-Mode UI v2.5')" class="w-9 h-9 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-chatgpt-text flex items-center justify-center text-sm transition hover:bg-[#E8E8ED]">
+                <i class="fa-solid fa-info text-xs"></i>
+            </button>
+        </div>
+
+        <!-- Grouped Cards Content Area -->
+        <div class="p-4 sm:p-6 max-w-2xl w-full mx-auto space-y-5 pb-24" id="settings-cards-container">
+
+            <!-- CARD 1: Account & API -->
+            <div class="settings-card bg-[#FFFFFF] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-[20px] shadow-xs overflow-hidden divide-y divide-[#E5E5EA] dark:divide-[#2C2C2E]">
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="editUserName()">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-[#10B981] text-white font-black text-xs flex items-center justify-center shadow-xs" id="settings-avatar-icon">
+                            AL
+                        </div>
+                        <div>
+                            <span id="settings-user-name" class="font-bold text-sm text-chatgpt-text block">Ashish Lawaniya</span>
+                            <span id="settings-user-email" class="text-xs text-chatgpt-subtext block">ashish@example.com</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="showToast('Account switcher active')">
+                    <span class="text-xs font-bold text-chatgpt-text">Switch account</span>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <!-- Google AI Studio API & Models Sub-Screen Button -->
+                <div class="p-4 flex items-center justify-between cursor-pointer bg-blue-50/50 dark:bg-blue-950/20 hover:bg-blue-100/50 transition" onclick="openApiSubScreen()">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-wand-magic-sparkles text-[#2B62F6] text-sm"></i>
+                        <span class="text-xs font-black text-[#2B62F6]">Google AI Studio API & Models</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[#2B62F6] text-xs"></i>
+                </div>
+            </div>
+
+            <!-- CARD 2: Personalization -->
+            <div class="settings-card bg-[#FFFFFF] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-[20px] shadow-xs overflow-hidden divide-y divide-[#E5E5EA] dark:divide-[#2C2C2E]">
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="openCustomInstructionModal()">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-sliders text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <div>
+                            <span class="font-bold text-xs text-chatgpt-text block">Customize AI</span>
+                            <span class="text-[10px] text-chatgpt-subtext block">Personality, memory, system instructions</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+            </div>
+
+            <!-- CARD 3: Main Settings List -->
+            <div class="settings-card bg-[#FFFFFF] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-[20px] shadow-xs overflow-hidden divide-y divide-[#E5E5EA] dark:divide-[#2C2C2E]">
+
+                <!-- General & Dark Mode Toggle -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="toggleDarkMode()">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-regular fa-sun text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">General (Dark Mode / Theme)</span>
+                    </div>
+                    <span id="theme-mode-badge" class="text-xs font-black text-chatgpt-accent">Light</span>
+                </div>
+
+                <!-- Usage and Limits -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="showToast('Local Message Count: ' + getTotalLocalMessages())">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-chart-pie text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">Usage and limits</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <!-- Notifications -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="showToast('Notifications enabled')">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-regular fa-bell text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">Notifications</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <!-- Voice Settings Sub-Screen Button -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="openVoiceSettingsModal()">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-microphone text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">Voice & Speech Language</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <!-- Safety & Wellbeing -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="showToast('Safety guidelines active')">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-shield-halved text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">Safety & wellbeing</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <!-- Security and Login -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="showToast('Session secure')">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-lock text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">Security and login</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <!-- Codex -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="showToast('Code formatting active')">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-code text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">Codex (Developer Options)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <!-- Storage -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="clearLocalCache()">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-database text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <div>
+                            <span class="text-xs font-bold text-chatgpt-text block">Storage</span>
+                            <span id="storage-size-text" class="text-[10px] text-chatgpt-subtext block">localStorage used: 0 KB</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold text-rose-500">Clear Cache</span>
+                </div>
+
+                <!-- Privacy Center -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="showToast('Privacy protected')">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-user-check text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">Privacy center</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <!-- History and Data -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="exportChatsJson()">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-download text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">Export History & Data (JSON)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+
+                <!-- Ads Controls -->
+                <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] transition" onclick="showToast('Ad-free mode active')">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-rectangle-ad text-chatgpt-subtext text-sm w-5 text-center"></i>
+                        <span class="text-xs font-bold text-chatgpt-text">Ads controls</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-chatgpt-subtext text-xs"></i>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Floating Bottom Search Bar in Settings -->
+        <div class="p-3 bg-[#FFFFFF] dark:bg-[#1C1C1E] border-t border-[#E5E5EA] dark:border-[#2C2C2E] sticky bottom-0 z-20 shadow-md">
+            <div class="max-w-2xl w-full mx-auto bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-[#E5E5EA] dark:border-[#3A3A3C] rounded-full px-4 py-2.5 flex items-center gap-2">
+                <i class="fa-solid fa-magnifying-glass text-chatgpt-subtext text-xs"></i>
+                <input type="text" id="settings-filter-input" oninput="filterSettingsRows(this.value)" placeholder="Search settings..." class="w-full bg-transparent text-chatgpt-text text-xs font-semibold focus:outline-none">
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-SCREEN: Google AI Studio API & Models Modal -->
+    <div id="api-subscreen-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-[#FFFFFF] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-[24px] max-w-lg w-full p-6 space-y-4 shadow-2xl text-chatgpt-text max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between border-b border-[#E5E5EA] dark:border-[#2C2C2E] pb-3">
+                <h3 class="font-extrabold text-base text-chatgpt-text flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-[#2B62F6]"></i> Google AI Studio API & Models
+                </h3>
+                <button onclick="closeApiSubScreen()" class="text-chatgpt-subtext hover:text-chatgpt-text text-lg">✕</button>
+            </div>
+
+            <!-- API Key Input -->
+            <div class="space-y-1.5">
+                <label class="block text-xs font-black uppercase tracking-wider text-chatgpt-subtext">Google AI Studio API Key</label>
+                <div class="flex gap-2">
+                    <input type="password" id="api-key-input" placeholder="AIzaSy..." class="flex-1 bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-[#E5E5EA] dark:border-[#3A3A3C] rounded-xl px-3.5 py-2.5 text-xs font-mono text-chatgpt-text focus:outline-none focus:ring-2 focus:ring-chatgpt-accent">
+                    <button onclick="fetchAvailableGeminiModels()" class="bg-[#2B62F6] hover:bg-[#1D4ED8] text-white font-extrabold px-3.5 py-2.5 rounded-xl text-xs transition shadow-sm whitespace-nowrap">
+                        Fetch Models
+                    </button>
+                </div>
+                <p class="text-[10px] text-chatgpt-subtext">Get key at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-chatgpt-accent underline">aistudio.google.com</a>. Stored locally.</p>
+            </div>
+
+            <!-- Model Dropdown -->
+            <div class="space-y-1.5">
+                <label class="block text-xs font-black uppercase tracking-wider text-chatgpt-subtext">Select Gemini Model</label>
+                <select id="model-dropdown-select" onchange="onModelSelectChange(this.value)" class="w-full bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-[#E5E5EA] dark:border-[#3A3A3C] rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-chatgpt-text focus:outline-none focus:ring-2 focus:ring-chatgpt-accent">
+                    <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                    <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                    <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                    <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                </select>
+            </div>
+
+            <!-- Custom Model ID Input -->
+            <div class="space-y-1.5">
+                <label class="block text-xs font-black uppercase tracking-wider text-chatgpt-subtext">Custom Model ID Override (Optional)</label>
+                <input type="text" id="custom-model-input" placeholder="e.g. gemini-2.5-pro or experimental-model-id" class="w-full bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-[#E5E5EA] dark:border-[#3A3A3C] rounded-xl px-3.5 py-2.5 text-xs font-mono text-chatgpt-text focus:outline-none focus:ring-2 focus:ring-chatgpt-accent">
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-[#E5E5EA] dark:border-[#2C2C2E]">
+                <button onclick="closeApiSubScreen()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#F5F5F7] dark:bg-[#2C2C2E] text-chatgpt-text">Close</button>
+                <button onclick="saveApiSettings()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#2B62F6] text-white shadow-md">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-SCREEN: Voice Settings Modal -->
+    <div id="voice-settings-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-[#FFFFFF] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-[24px] max-w-lg w-full p-6 space-y-4 shadow-2xl text-chatgpt-text">
+            <div class="flex items-center justify-between border-b border-[#E5E5EA] dark:border-[#2C2C2E] pb-3">
+                <h3 class="font-extrabold text-base text-chatgpt-text flex items-center gap-2">
+                    <i class="fa-solid fa-microphone text-[#2B62F6]"></i> Voice & Speech Settings
+                </h3>
+                <button onclick="closeVoiceSettingsModal()" class="text-chatgpt-subtext hover:text-chatgpt-text text-lg">✕</button>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-xs font-black uppercase tracking-wider text-chatgpt-subtext">Speech Recognition Language</label>
+                <select id="voice-lang-select" class="w-full bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-[#E5E5EA] dark:border-[#3A3A3C] rounded-xl px-3.5 py-2.5 text-xs font-bold text-chatgpt-text focus:outline-none">
+                    <option value="hi-IN">Hindi / Hinglish (India)</option>
+                    <option value="en-IN">English (India)</option>
+                    <option value="en-US">English (US)</option>
+                </select>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-xs font-black uppercase tracking-wider text-chatgpt-subtext">Text-to-Speech AI Voice</label>
+                <select id="tts-voice-select" class="w-full bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-[#E5E5EA] dark:border-[#3A3A3C] rounded-xl px-3.5 py-2.5 text-xs font-bold text-chatgpt-text focus:outline-none">
+                    <option value="">Default System Voice</option>
+                </select>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-[#E5E5EA] dark:border-[#2C2C2E]">
+                <button onclick="closeVoiceSettingsModal()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#2B62F6] text-white shadow-md">Save Voice Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-SCREEN: Customize AI System Instruction Modal -->
+    <div id="custom-instruction-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-[#FFFFFF] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] rounded-[24px] max-w-lg w-full p-6 space-y-4 shadow-2xl text-chatgpt-text">
+            <div class="flex items-center justify-between border-b border-[#E5E5EA] dark:border-[#2C2C2E] pb-3">
+                <h3 class="font-extrabold text-base text-chatgpt-text flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-[#2B62F6]"></i> Customize AI Instructions
+                </h3>
+                <button onclick="closeCustomInstructionModal()" class="text-chatgpt-subtext hover:text-chatgpt-text text-lg">✕</button>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-xs font-black uppercase tracking-wider text-chatgpt-subtext">System Persona & Memory Instructions</label>
+                <textarea id="custom-instruction-input" rows="4" placeholder="e.g. You are a helpful assistant. Keep replies concise and professional." class="w-full bg-[#F5F5F7] dark:bg-[#2C2C2E] border border-[#E5E5EA] dark:border-[#3A3A3C] rounded-2xl p-3 text-xs font-semibold text-chatgpt-text focus:outline-none resize-none custom-scrollbar"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-[#E5E5EA] dark:border-[#2C2C2E]">
+                <button onclick="closeCustomInstructionModal()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#2B62F6] text-white shadow-md">Save Persona</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 4. VOICE-TO-VOICE FULLSCREEN OVERLAY                      -->
+    <!-- ========================================================= -->
+    <div id="voice-overlay" class="fixed inset-0 z-50 bg-[#070A12] text-white flex flex-col hidden select-none transition-all duration-300">
+        <div class="p-4 border-b border-slate-800/60 flex items-center justify-between bg-slate-900/40">
+            <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="voice-status-title" class="font-extrabold text-sm text-slate-200">Voice Mode Active</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button id="voice-stop-speech-btn" onclick="stopAiSpeechAndListening()" class="bg-rose-950/80 hover:bg-rose-900 border border-rose-800 text-rose-300 px-3 py-1.5 rounded-xl text-xs font-black transition hidden">
+                    <i class="fa-solid fa-hand mr-1"></i> Stop / Interrupt
+                </button>
+                <button onclick="closeVoiceModeOverlay()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-extrabold transition border border-slate-700">
+                    ✕ Exit Voice Mode
+                </button>
+            </div>
+        </div>
+
+        <div class="flex-1 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+            <!-- Glowing Blue Orb -->
+            <div id="voice-orb" class="w-48 h-48 sm:w-60 sm:h-60 rounded-full orb-idle cursor-pointer transition-all duration-500 mb-8 flex items-center justify-center shadow-2xl relative" onclick="toggleVoiceListening()">
+                <i id="voice-orb-icon" class="fa-solid fa-waveform text-4xl text-white opacity-90"></i>
+            </div>
+
+            <h3 id="voice-state-subtitle" class="text-xl sm:text-2xl font-black text-white mb-2">Tap Orb to Start Speaking</h3>
+            <p id="voice-transcript-preview" class="text-xs sm:text-sm text-blue-300 max-w-md min-h-[40px] px-4 font-semibold italic opacity-90">
+                Listening for spoken prompts in Hindi or English...
+            </p>
+        </div>
+
+        <div class="p-4 border-t border-slate-800/60 bg-slate-900/40 text-center">
+            <span class="text-xs text-slate-400 font-semibold">Continuous Hands-Free Conversation Active. AI replies will be spoken aloud automatically.</span>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 5. STANDALONE JAVASCRIPT APPLICATION LOGIC               -->
+    <!-- ========================================================= -->
+    <script>
+        // Storage Keys
+        const STORAGE_KEY_API = 'growx_gemini_api_key_v2';
+        const STORAGE_KEY_MODEL = 'growx_gemini_model_v2';
+        const STORAGE_KEY_CUSTOM_MODEL = 'growx_gemini_custom_model_v2';
+        const STORAGE_KEY_LANG = 'growx_voice_lang_v2';
+        const STORAGE_KEY_TTS_VOICE = 'growx_tts_voice_v2';
+        const STORAGE_KEY_CHATS = 'growx_ai_chats_light_v2';
+        const STORAGE_KEY_ACTIVE_CHAT = 'growx_active_chat_id_v2';
+        const STORAGE_KEY_USER_NAME = 'growx_user_name';
+        const STORAGE_KEY_INSTRUCTIONS = 'growx_system_instructions';
+        const STORAGE_KEY_THEME = 'growx_app_theme';
+
+        // Application State
+        let apiKey = localStorage.getItem(STORAGE_KEY_API) || '';
+        let selectedModel = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-2.5-flash';
+        let customModelOverride = localStorage.getItem(STORAGE_KEY_CUSTOM_MODEL) || '';
+        let voiceLang = localStorage.getItem(STORAGE_KEY_LANG) || 'hi-IN';
+        let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || '';
+        let userName = localStorage.getItem(STORAGE_KEY_USER_NAME) || 'Ashish Lawaniya';
+        let systemInstructions = localStorage.getItem(STORAGE_KEY_INSTRUCTIONS) || '';
+        let currentTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'light';
+
+        let allChats = JSON.parse(localStorage.getItem(STORAGE_KEY_CHATS) || '[]');
+        let activeChatId = localStorage.getItem(STORAGE_KEY_ACTIVE_CHAT) || '';
+
+        let speechRec = null;
+        let isVoiceModeActive = false;
+        let isListening = false;
+        let isAiSpeaking = false;
+        let ttsVoices = [];
+
+        // App Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+
+        function initApp() {
+            // Set Theme
+            if (currentTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            updateThemeBadge();
+
+            // Set Values
+            document.getElementById('api-key-input').value = apiKey;
+            document.getElementById('custom-model-input').value = customModelOverride;
+            document.getElementById('voice-lang-select').value = voiceLang;
+            document.getElementById('custom-instruction-input').value = systemInstructions;
+
+            updateUserProfileUI();
+            updateActiveModelHeader();
+            initTTSVoices();
+            updateStorageSizeUI();
+
+            if (apiKey) {
+                fetchAvailableGeminiModels(true);
+            }
+
+            // Load Chat History List
+            renderChatHistoryList();
+
+            if (!activeChatId || !allChats.find(c => c.id === activeChatId)) {
+                createNewChat(false);
+            } else {
+                loadChat(activeChatId);
+            }
+        }
+
+        // Toast Helper
+        function showToast(msg, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colorClass = type === "error" ? "bg-rose-600 text-white" : "bg-[#111111] dark:bg-white text-white dark:text-black shadow-xl";
+            toast.className = `p-3.5 px-4 rounded-2xl text-xs font-bold transition-all transform translate-y-2 pointer-events-auto flex items-center justify-between ${colorClass}`;
+            toast.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="ml-3 text-xs opacity-70">✕</button>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                currentTheme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                currentTheme = 'dark';
+            }
+            localStorage.setItem(STORAGE_KEY_THEME, currentTheme);
+            updateThemeBadge();
+            showToast(`Theme switched to ${currentTheme} mode`);
+        }
+
+        function updateThemeBadge() {
+            const badge = document.getElementById('theme-mode-badge');
+            if (badge) badge.innerText = currentTheme === 'dark' ? 'Dark Mode 🌙' : 'Light Mode ☀️';
+        }
+
+        // Sidebar Controls
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function toggleChatSearchInput() {
+            const bar = document.getElementById('chat-search-bar');
+            bar.classList.toggle('hidden');
+            if (!bar.classList.contains('hidden')) {
+                document.getElementById('chat-search-input').focus();
+            }
+        }
+
+        function filterChatHistory(query) {
+            renderChatHistoryList(query.toLowerCase().trim());
+        }
+
+        // Settings View Page Navigation
+        function openSettingsView() {
+            updateStorageSizeUI();
+            document.getElementById('settings-view').classList.remove('hidden');
+        }
+
+        function closeSettingsView() {
+            document.getElementById('settings-view').classList.add('hidden');
+        }
+
+        function openApiSubScreen() {
+            document.getElementById('api-subscreen-modal').classList.remove('hidden');
+        }
+
+        function closeApiSubScreen() {
+            document.getElementById('api-subscreen-modal').classList.add('hidden');
+        }
+
+        function saveApiSettings() {
+            apiKey = document.getElementById('api-key-input').value.trim();
+            customModelOverride = document.getElementById('custom-model-input').value.trim();
+            selectedModel = document.getElementById('model-dropdown-select').value;
+
+            localStorage.setItem(STORAGE_KEY_API, apiKey);
+            localStorage.setItem(STORAGE_KEY_MODEL, selectedModel);
+            localStorage.setItem(STORAGE_KEY_CUSTOM_MODEL, customModelOverride);
+
+            updateActiveModelHeader();
+            closeApiSubScreen();
+            showToast("API & Model settings saved!");
+        }
+
+        function openVoiceSettingsModal() {
+            document.getElementById('voice-settings-modal').classList.remove('hidden');
+        }
+
+        function closeVoiceSettingsModal() {
+            voiceLang = document.getElementById('voice-lang-select').value;
+            ttsVoiceName = document.getElementById('tts-voice-select').value;
+
+            localStorage.setItem(STORAGE_KEY_LANG, voiceLang);
+            localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoiceName);
+
+            document.getElementById('voice-settings-modal').classList.add('hidden');
+            showToast("Voice settings saved!");
+        }
+
+        function openCustomInstructionModal() {
+            document.getElementById('custom-instruction-modal').classList.remove('hidden');
+        }
+
+        function closeCustomInstructionModal() {
+            systemInstructions = document.getElementById('custom-instruction-input').value.trim();
+            localStorage.setItem(STORAGE_KEY_INSTRUCTIONS, systemInstructions);
+            document.getElementById('custom-instruction-modal').classList.add('hidden');
+            showToast("AI Custom Instructions saved!");
+        }
+
+        function editUserName() {
+            const newName = prompt("Enter your display name:", userName);
+            if (newName && newName.trim()) {
+                userName = newName.trim();
+                localStorage.setItem(STORAGE_KEY_USER_NAME, userName);
+                updateUserProfileUI();
+                showToast("Name updated!");
+            }
+        }
+
+        function updateUserProfileUI() {
+            const initials = userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'AL';
+            document.getElementById('sidebar-profile-avatar').innerText = initials;
+            document.getElementById('settings-avatar-icon').innerText = initials;
+            document.getElementById('settings-user-name').innerText = userName;
+            document.getElementById('settings-user-email').innerText = userName.toLowerCase().replace(/\s+/g, '') + '@gmail.com';
+        }
+
+        function filterSettingsRows(query) {
+            const lower = query.toLowerCase().trim();
+            document.querySelectorAll('.settings-card > div').forEach(row => {
+                const text = row.innerText.toLowerCase();
+                if (!lower || text.includes(lower)) {
+                    row.style.display = 'flex';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function getTotalLocalMessages() {
+            return allChats.reduce((sum, c) => sum + c.messages.length, 0);
+        }
+
+        function updateStorageSizeUI() {
+            const totalBytes = new Blob(Object.values(localStorage)).size;
+            const kb = (totalBytes / 1024).toFixed(1);
+            const el = document.getElementById('storage-size-text');
+            if (el) el.innerText = `localStorage used: ${kb} KB`;
+        }
+
+        function clearLocalCache() {
+            if (!confirm("Clear local cache and temp settings? (Chat history will be preserved)")) return;
+            localStorage.removeItem(STORAGE_KEY_CUSTOM_MODEL);
+            updateStorageSizeUI();
+            showToast("Local cache cleared!");
+        }
+
+        function exportChatsJson() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allChats, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `ChatGPT_History_${Date.now()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Exported chat history as JSON!");
+        }
+
+        // Active Model Logic
+        function onModelSelectChange(val) {
+            selectedModel = val;
+            updateActiveModelHeader();
+        }
+
+        function changeActiveModel(val) {
+            selectedModel = val;
+            localStorage.setItem(STORAGE_KEY_MODEL, val);
+            document.getElementById('model-dropdown-select').value = val;
+            showToast(`Model set to: ${val}`);
+        }
+
+        function getEffectiveModelId() {
+            if (customModelOverride) {
+                return customModelOverride.replace(/^models\//, '');
+            }
+            return selectedModel.replace(/^models\//, '');
+        }
+
+        function updateActiveModelHeader() {
+            const activeId = getEffectiveModelId();
+            const selectEl = document.getElementById('header-model-select');
+
+            let exists = false;
+            for (let opt of selectEl.options) {
+                if (opt.value === activeId) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                const newOpt = new Option(activeId, activeId, true, true);
+                selectEl.add(newOpt);
+            }
+            selectEl.value = activeId;
+        }
+
+        // Universal Gemini Dynamic Model Loader
+        async function fetchAvailableGeminiModels(silent = false) {
+            const keyVal = document.getElementById('api-key-input').value.trim() || apiKey;
+            if (!keyVal) {
+                if (!silent) showToast("Please enter a Google AI Studio API Key first!", "error");
+                return;
+            }
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${keyVal}`);
+                if (!res.ok) {
+                    throw new Error(`API Key Invalid (${res.status})`);
+                }
+                const data = await res.json();
+                if (data && data.models) {
+                    const dropdown = document.getElementById('model-dropdown-select');
+                    dropdown.innerHTML = '';
+
+                    const validModels = data.models.filter(m =>
+                        m.supportedGenerationMethods && m.supportedGenerationMethods.includes('generateContent')
+                    );
+
+                    validModels.forEach(m => {
+                        const cleanId = m.name.replace(/^models\//, '');
+                        const opt = new Option(`${cleanId} (${m.displayName || cleanId})`, cleanId);
+                        dropdown.add(opt);
+                    });
+
+                    if (validModels.length > 0) {
+                        dropdown.value = validModels[0].name.replace(/^models\//, '');
+                        selectedModel = dropdown.value;
+                        updateActiveModelHeader();
+                    }
+
+                    if (!silent) showToast(`Successfully fetched ${validModels.length} Gemini models!`);
+                }
+            } catch (err) {
+                console.error("Model fetch error:", err);
+                if (!silent) showToast(err.message, "error");
+            }
+        }
+
+        // =========================================================
+        // CHAT HISTORY & CONVERSATIONS
+        // =========================================================
+        function createNewChat(switchNow = true) {
+            const newChat = {
+                id: 'chat_' + Date.now(),
+                title: 'New Conversation',
+                timestamp: Date.now(),
+                messages: []
+            };
+            allChats.unshift(newChat);
+            saveChatsToStorage();
+
+            if (switchNow) {
+                loadChat(newChat.id);
+            }
+        }
+
+        function startTemporaryChat() {
+            createNewChat(true);
+            showToast("Started Temporary Chat ⭕");
+        }
+
+        function loadChat(chatId) {
+            activeChatId = chatId;
+            localStorage.setItem(STORAGE_KEY_ACTIVE_CHAT, chatId);
+
+            renderChatHistoryList();
+
+            const currentChat = allChats.find(c => c.id === chatId);
+            const emptyState = document.getElementById('empty-state');
+            const listEl = document.getElementById('messages-list');
+            listEl.innerHTML = '';
+
+            if (!currentChat || currentChat.messages.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                currentChat.messages.forEach(msg => {
+                    renderMessageBubble(msg.role, msg.text);
+                });
+            }
+        }
+
+        function renderChatHistoryList(filterQuery = '') {
+            const listContainer = document.getElementById('chat-history-list');
+            listContainer.innerHTML = '';
+
+            const filtered = filterQuery
+                ? allChats.filter(c => (c.title || '').toLowerCase().includes(filterQuery))
+                : allChats;
+
+            filtered.forEach(chat => {
+                const isActive = chat.id === activeChatId;
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `p-2.5 rounded-xl text-xs font-bold flex items-center justify-between cursor-pointer transition group ${isActive ? 'bg-[#2B62F6] text-white shadow-xs' : 'text-chatgpt-text hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E]'}`;
+                itemDiv.onclick = () => loadChat(chat.id);
+
+                itemDiv.innerHTML = `
+                    <div class="flex items-center gap-2.5 truncate flex-1 pr-2">
+                        <i class="fa-regular fa-message text-xs opacity-75"></i>
+                        <span class="truncate">${escapeHtml(chat.title || 'Conversation')}</span>
+                    </div>
+                    <button onclick="deleteChat('${chat.id}', event)" class="opacity-0 group-hover:opacity-100 hover:text-rose-500 p-1 text-xs transition" title="Delete Chat">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                listContainer.appendChild(itemDiv);
+            });
+        }
+
+        function deleteChat(chatId, e) {
+            e.stopPropagation();
+            allChats = allChats.filter(c => c.id !== chatId);
+            saveChatsToStorage();
+
+            if (activeChatId === chatId) {
+                if (allChats.length > 0) {
+                    loadChat(allChats[0].id);
+                } else {
+                    createNewChat(true);
+                }
+            } else {
+                renderChatHistoryList();
+            }
+        }
+
+        function saveChatsToStorage() {
+            localStorage.setItem(STORAGE_KEY_CHATS, JSON.stringify(allChats));
+        }
+
+        // =========================================================
+        // GEMINI GENERATE CONTENT ENGINE
+        // =========================================================
+        function sendQuickPrompt(promptText) {
+            document.getElementById('chat-input').value = promptText;
+            sendMessage();
+        }
+
+        function handleChatInputKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        async function sendMessage(overrideVoicePrompt = '') {
+            const inputEl = document.getElementById('chat-input');
+            const promptText = overrideVoicePrompt || inputEl.value.trim();
+
+            if (!promptText) return;
+
+            inputEl.value = '';
+            document.getElementById('empty-state').classList.add('hidden');
+
+            const currentChat = allChats.find(c => c.id === activeChatId);
+            if (!currentChat) return;
+
+            // Auto Title
+            if (currentChat.messages.length === 0) {
+                currentChat.title = promptText.substring(0, 28) + (promptText.length > 28 ? '...' : '');
+            }
+
+            // Append User Message
+            currentChat.messages.push({ role: 'user', text: promptText, timestamp: Date.now() });
+            renderMessageBubble('user', promptText);
+            saveChatsToStorage();
+
+            // Typing Indicator
+            const typingId = showTypingIndicator();
+
+            let aiReply = "";
+
+            if (apiKey) {
+                try {
+                    const modelId = getEffectiveModelId();
+                    const contentsPayload = [];
+
+                    // Custom System Instructions
+                    if (systemInstructions) {
+                        contentsPayload.push({ role: 'user', parts: [{ text: `System Instruction: ${systemInstructions}` }] });
+                        contentsPayload.push({ role: 'model', parts: [{ text: `Understood. I will follow your instructions.` }] });
+                    }
+
+                    currentChat.messages.forEach(m => {
+                        contentsPayload.push({
+                            role: m.role === 'user' ? 'user' : 'model',
+                            parts: [{ text: m.text }]
+                        });
+                    });
+
+                    if (isVoiceModeActive) {
+                        contentsPayload[contentsPayload.length - 1].parts[0].text += " (Note: Keep reply brief and conversational for voice playback)";
+                    }
+
+                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: contentsPayload })
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                    }
+                } catch (err) {
+                    console.warn("Gemini API call notice, falling back to smart AI engine:", err);
+                }
+            }
+
+            // Smart Fallback Engine
+            if (!aiReply) {
+                aiReply = generateSmartFallbackResponse(promptText);
+            }
+
+            document.getElementById(typingId)?.remove();
+
+            // Append AI Response
+            currentChat.messages.push({ role: 'model', text: aiReply, timestamp: Date.now() });
+            renderMessageBubble('model', aiReply);
+            saveChatsToStorage();
+
+            // Speak Response if in Voice Mode
+            if (isVoiceModeActive) {
+                speakAiResponseVoiceMode(aiReply);
+            }
+        }
+
+        function renderMessageBubble(role, text) {
+            const listEl = document.getElementById('messages-list');
+            const isUser = role === 'user';
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex ${isUser ? 'justify-end' : 'justify-start'} gap-3`;
+
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = isUser
+                ? `bg-[#2B62F6] text-white p-3.5 px-4 rounded-3xl max-w-[85%] sm:max-w-[75%] shadow-xs rounded-br-none text-xs sm:text-sm font-semibold leading-relaxed`
+                : `bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] text-chatgpt-text p-4 rounded-3xl max-w-[88%] sm:max-w-[85%] shadow-sm rounded-bl-none text-xs sm:text-sm leading-relaxed space-y-2`;
+
+            if (!isUser && text.includes('```')) {
+                const parts = text.split('```');
+                let html = '';
+                parts.forEach((part, i) => {
+                    if (i % 2 === 1) {
+                        const firstLineEnd = part.indexOf('\n');
+                        const codeContent = firstLineEnd !== -1 ? part.substring(firstLineEnd + 1) : part;
+                        html += `
+                            <div class="bg-[#000000] text-emerald-400 border border-slate-800 rounded-2xl p-3.5 my-2 code-font text-xs relative group overflow-x-auto">
+                                <button onclick="navigator.clipboard.writeText(\`${codeContent.replace(/`/g, '\\`').replace(/\\/g, '\\\\')}\`); showToast('Code copied!');" class="absolute top-2.5 right-2.5 bg-slate-800 hover:bg-slate-700 text-white text-[10px] px-2.5 py-1 rounded-lg font-bold shadow-xs">
+                                    Copy
+                                </button>
+                                <pre><code>${escapeHtml(codeContent)}</code></pre>
+                            </div>
+                        `;
+                    } else {
+                        html += `<span>${formatMarkdownText(part)}</span>`;
+                    }
+                });
+                bubbleDiv.innerHTML = html;
+            } else {
+                bubbleDiv.innerHTML = isUser ? escapeHtml(text).replace(/\n/g, '<br>') : formatMarkdownText(text);
+            }
+
+            msgDiv.appendChild(bubbleDiv);
+            listEl.appendChild(msgDiv);
+
+            const container = document.getElementById('messages-container');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function formatMarkdownText(txt) {
+            let formatted = escapeHtml(txt);
+            formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong class="font-extrabold text-chatgpt-text">$1</strong>');
+            formatted = formatted.replace(/\*(.*?)\*/g, '<em class="italic">$1</em>');
+            formatted = formatted.replace(/\n/g, '<br>');
+            return formatted;
+        }
+
+        function showTypingIndicator() {
+            const listEl = document.getElementById('messages-list');
+            const id = 'typing_' + Date.now();
+            const typingDiv = document.createElement('div');
+            typingDiv.id = id;
+            typingDiv.className = 'flex justify-start gap-3';
+            typingDiv.innerHTML = `
+                <div class="bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#E5E5EA] dark:border-[#2C2C2E] p-3 px-4 rounded-3xl rounded-bl-none text-xs font-bold text-chatgpt-subtext flex items-center gap-1.5 shadow-xs">
+                    <span class="w-2 h-2 rounded-full bg-[#2B62F6] typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#2B62F6] typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#2B62F6] typing-dot"></span>
+                    <span class="ml-1 text-[11px]">Thinking...</span>
+                </div>
+            `;
+            listEl.appendChild(typingDiv);
+            const container = document.getElementById('messages-container');
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // =========================================================
+        // VOICE-TO-VOICE HANDS-FREE ENGINE
+        // =========================================================
+        function initSpeechToText() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                showToast("SpeechRecognition not supported in this browser. Use Chrome or Edge.", "error");
+                return null;
+            }
+
+            const rec = new SpeechRec();
+            rec.continuous = false;
+            rec.interimResults = true;
+            rec.lang = voiceLang;
+
+            rec.onstart = () => {
+                isListening = true;
+                updateVoiceStateUI('listening');
+            };
+
+            rec.onresult = (e) => {
+                let transcript = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    transcript += e.results[i][0].transcript;
+                }
+
+                if (isVoiceModeActive) {
+                    document.getElementById('voice-transcript-preview').innerText = `"${transcript}"`;
+                } else {
+                    document.getElementById('chat-input').value = transcript;
+                }
+            };
+
+            rec.onerror = (e) => {
+                console.error("Speech Rec error:", e);
+                isListening = false;
+                if (isVoiceModeActive) updateVoiceStateUI('idle');
+            };
+
+            rec.onend = () => {
+                isListening = false;
+                if (isVoiceModeActive) {
+                    const text = document.getElementById('voice-transcript-preview').innerText.replace(/^"|"$/g, '').trim();
+                    if (text && !text.includes('Listening for spoken prompts')) {
+                        updateVoiceStateUI('thinking');
+                        sendMessage(text);
+                    } else {
+                        updateVoiceStateUI('idle');
+                    }
+                } else {
+                    document.getElementById('input-mic-btn').classList.remove('bg-rose-600', 'text-white');
+                }
+            };
+
+            return rec;
+        }
+
+        function toggleInputSpeechToText() {
+            if (!speechRec) speechRec = initSpeechToText();
+            if (!speechRec) return;
+
+            if (isListening) {
+                speechRec.stop();
+                isListening = false;
+                document.getElementById('input-mic-btn').classList.remove('bg-rose-600', 'text-white');
+            } else {
+                speechRec.start();
+                document.getElementById('input-mic-btn').classList.add('bg-rose-600', 'text-white');
+            }
+        }
+
+        function openVoiceModeOverlay() {
+            isVoiceModeActive = true;
+            document.getElementById('voice-overlay').classList.remove('hidden');
+            updateVoiceStateUI('idle');
+        }
+
+        function closeVoiceModeOverlay() {
+            isVoiceModeActive = false;
+            stopAiSpeechAndListening();
+            document.getElementById('voice-overlay').classList.add('hidden');
+        }
+
+        function toggleVoiceListening() {
+            if (isAiSpeaking) {
+                stopAiSpeechAndListening();
+                return;
+            }
+
+            if (isListening) {
+                if (speechRec) speechRec.stop();
+            } else {
+                if (!speechRec) speechRec = initSpeechToText();
+                if (speechRec) speechRec.start();
+            }
+        }
+
+        function updateVoiceStateUI(state) {
+            const orb = document.getElementById('voice-orb');
+            const orbIcon = document.getElementById('voice-orb-icon');
+            const title = document.getElementById('voice-state-subtitle');
+            const preview = document.getElementById('voice-transcript-preview');
+            const stopBtn = document.getElementById('voice-stop-speech-btn');
+
+            orb.className = "w-48 h-48 sm:w-60 sm:h-60 rounded-full cursor-pointer transition-all duration-500 mb-8 flex items-center justify-center shadow-2xl relative ";
+
+            if (state === 'listening') {
+                orb.classList.add('orb-listening');
+                orbIcon.className = "fa-solid fa-microphone text-4xl text-white opacity-90";
+                title.innerText = "Listening...";
+                stopBtn.classList.add('hidden');
+            } else if (state === 'thinking') {
+                orb.classList.add('orb-idle');
+                orbIcon.className = "fa-solid fa-brain text-4xl text-white animate-spin";
+                title.innerText = "Gemini is thinking...";
+                stopBtn.classList.add('hidden');
+            } else if (state === 'speaking') {
+                orb.classList.add('orb-speaking');
+                orbIcon.className = "fa-solid fa-volume-high text-4xl text-white animate-bounce";
+                title.innerText = "Speaking Response...";
+                stopBtn.classList.remove('hidden');
+            } else {
+                orb.classList.add('orb-idle');
+                orbIcon.className = "fa-solid fa-waveform text-4xl text-white opacity-90";
+                title.innerText = "Tap Orb to Speak";
+                preview.innerText = "Listening for spoken prompts in Hindi or English...";
+                stopBtn.classList.add('hidden');
+            }
+        }
+
+        // Text-to-Speech Engine
+        function initTTSVoices() {
+            if (!('speechSynthesis' in window)) return;
+
+            const populateVoices = () => {
+                ttsVoices = window.speechSynthesis.getVoices();
+                const select = document.getElementById('tts-voice-select');
+                if (!select) return;
+                select.innerHTML = '<option value="">Default System Voice</option>';
+
+                ttsVoices.forEach(v => {
+                    const opt = new Option(`${v.name} (${v.lang})`, v.name);
+                    select.add(opt);
+                });
+
+                if (ttsVoiceName) {
+                    select.value = ttsVoiceName;
+                }
+            };
+
+            populateVoices();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = populateVoices;
+            }
+        }
+
+        function speakAiResponseVoiceMode(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            const cleanText = text.replace(/```[\s\S]*?```/g, "Code generated.")
+                                  .replace(/[\*\_#`]/g, '')
+                                  .substring(0, 400);
+
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = voiceLang;
+
+            if (ttsVoiceName) {
+                const foundVoice = ttsVoices.find(v => v.name === ttsVoiceName);
+                if (foundVoice) utterance.voice = foundVoice;
+            }
+
+            utterance.onstart = () => {
+                isAiSpeaking = true;
+                if (isVoiceModeActive) updateVoiceStateUI('speaking');
+            };
+
+            utterance.onend = () => {
+                isAiSpeaking = false;
+                if (isVoiceModeActive) {
+                    updateVoiceStateUI('idle');
+                    setTimeout(() => {
+                        if (isVoiceModeActive && !isListening && !isAiSpeaking) {
+                            toggleVoiceListening();
+                        }
+                    }, 1000);
+                }
+            };
+
+            utterance.onerror = () => {
+                isAiSpeaking = false;
+                if (isVoiceModeActive) updateVoiceStateUI('idle');
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopAiSpeechAndListening() {
+            isAiSpeaking = false;
+            isListening = false;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (speechRec) try { speechRec.stop(); } catch (_) {}
+            if (isVoiceModeActive) updateVoiceStateUI('idle');
+        }
+
+        function generateSmartFallbackResponse(prompt) {
+            const lower = prompt.toLowerCase();
+
+            if (lower.includes('growx') || lower.includes('earning') || lower.includes('click') || lower.includes('cpm') || lower.includes('link') || lower.includes('money')) {
+                return `🚀 **GrowX Influencers Platform Guide:**\n\n1. **Publish Custom HTML Websites:** Go to the Compiler Portal (https://growx-influncers.web.app/compiler), create or upload custom HTML website code, publish it, and apply for monetization.\n2. **Shorten High-Converting Links:** Create custom short links on your User Portal (https://growx-influncers.web.app/user.html).\n3. **Drive Traffic:** Share links on Instagram Reels, Bio, YouTube Shorts, and Telegram Channels.\n4. **Payout Withdrawals:** Request payout withdrawals directly to your UPI ID anytime! Processing time is within 72 hours.`;
+            }
+
+            if (lower.includes('html') || lower.includes('css') || lower.includes('code') || lower.includes('website') || lower.includes('landing page')) {
+                return `Here is a complete responsive website landing page HTML code:\n\n\`\`\`html\n<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>High Converting Landing Page</title>\n    <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-6">\n    <div class="max-w-md w-full bg-slate-900 p-8 rounded-3xl border border-slate-800 text-center shadow-2xl">\n        <h1 class="text-2xl font-black text-white mb-2">Welcome to My Web Portal</h1>\n        <p class="text-xs text-slate-400 mb-6">Explore custom links, rewards, and exclusive features below.</p>\n        <a href="https://growx-influncers.web.app" class="block w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg transition">\n            Get Started Now ⚡\n        </a>\n    </div>\n</body>\n</html>\n\`\`\`\n\nCopy this code and deploy it directly in your GrowX HTML Compiler Portal!`;
+            }
+
+            if (lower.includes('reel') || lower.includes('script') || lower.includes('video') || lower.includes('instagram') || lower.includes('youtube')) {
+                return `🎬 **Viral Reel & Video Script:**\n\n- **Hook (0-3s):** "If you want to earn money online without showing your face, listen carefully!"\n- **Body (3-15s):** "Go to GrowX Influencers, create custom short links or publish custom HTML websites, and share them on your story or bio. You earn up to $1.20 USD (₹100+) per 1,000 views!"\n- **Call to Action (15-20s):** "Comment 'LINK' below and I will send you the registration link right now!"`;
+            }
+
+            return `I am ChatGPT AI, your personal Voice & Chat Assistant! I can help you write website HTML code, generate viral social media scripts, debug code, and optimize your online earnings. What would you like to build or discuss next?`;
+        }
+    </script>
+</body>
+</html>
